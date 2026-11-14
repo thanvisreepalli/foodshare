@@ -13,7 +13,7 @@ def create_app(config_name=None):
     if config_name is None:
         config_name = os.environ.get('FLASK_ENV', 'default')
 
-    app = Flask(_name_, instance_relative_config=True)
+    app = Flask(__name__, instance_relative_config=True)
 
     # Ensure instance folder exists
     os.makedirs(app.instance_path, exist_ok=True)
