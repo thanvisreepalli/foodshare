@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% from "ngo/_sidebar.html" import ngo_sidebar %}
+
+{% block title %}Collection History — FoodShare NGO{% endblock %}
+
+{% block content %}
+<div class="d-flex" style="min-height:100vh; background:#f4f6f9;">
+  {{ ngo_sidebar('history') }}
+
+  <div class="flex-grow-1" style="margin-left:260px; padding:2rem;">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <div>
+        <h4 class="fw-bold mb-0 text-dark"><i class="bi bi-clock-history text-primary me-2"></i>Collection &amp; Distribution History</h4>
+        <small class="text-muted">Permanent records of all past collections and distributions.</small>
+      </div>
+    </div>
+
+    {% if requests and requests.items %}
+      <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-4">Food Item</th>
+                <th>Quantity</th>
+                <th>Food Donor</th>
+                <th>Date Collected</th>
+                <th>Status</th>
+                <th>Feedback</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for req in requests.items %}
+                <tr>
+                  <td class="ps-4">
+                    <strong class="text-dark">{{ req.food_donation.food_name }}</strong>
+                    <small class="d-block text-muted">{{ req.food_donation.category | capitalize }}</small>
+                  </td>
+                  <td>{{ req.quantity_requested }} {{ req.food_donation.quantity_unit }}</td>
+                  <td>
+                    <span class="fw-semibold text-dark">{{ req.food_donation.donor.name }}</span>
+                    <small class="d-block text-muted">{{ req.food_donation.city }}</small>
+                  </td>
+                  <td>{{ req.updated_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+                  <td>
+                    {% if req.status == 'collected' %}
+                      <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 rounded-pill">
+                        <i class="bi bi-check2-circle me-1"></i>Collected
+                      </span>
+                    {% else %}
+                      <span class="badge bg-secondary-subtle text-secondary px-3 py-1 rounded-pill">{{ req.status | capitalize }}</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if req.feedback %}
+                      <span class="text-warning fw-bold">
+                        {% for i in range(req.feedback.rating) %}★{% endfor %}
+                      </span>
+                    {% elif req.status == 'collected' %}
+                      <a href="{{ url_for('ngo.feedback', request_id=req.id) }}" class="btn btn-sm btn-outline-warning rounded-pill px-3">
+                        Leave Rating
+                      </a>
+                    {% else %}
+                      <span class="text-muted small">—</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% else %}
+      <div class="card p-5 text-center border-0 shadow-sm rounded-4 bg-white">
+        <i class="bi bi-clock-history fs-1 text-muted mb-3 opacity-50"></i>
+        <h5 class="fw-bold">No distribution records found</h5>
+        <p class="text-muted small">Your past collections and ratings will appear here as you fulfill food drives.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

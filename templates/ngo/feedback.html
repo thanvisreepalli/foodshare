@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "ngo/_sidebar.html" import ngo_sidebar %}
+
+{% block title %}Submit Feedback — FoodShare{% endblock %}
+
+{% block content %}
+<div class="d-flex" style="min-height:100vh; background:#f4f6f9;">
+  {{ ngo_sidebar('history') }}
+
+  <div class="flex-grow-1" style="margin-left:260px; padding:2rem;">
+    <div class="mb-4">
+      <h4 class="fw-bold mb-0 text-dark"><i class="bi bi-star-fill text-warning me-2"></i>Rate &amp; Share Feedback</h4>
+      <small class="text-muted">Your feedback helps maintain high hygiene, packaging, and coordination standards across FoodShare.</small>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+          <div class="p-3 bg-light rounded-3 mb-4 border">
+            <h6 class="fw-bold text-dark mb-1">{{ req.food_donation.food_name }}</h6>
+            <div class="small text-muted">
+              Donor: <strong>{{ req.food_donation.donor.name }}</strong> | Quantity: <strong>{{ req.quantity_requested }}</strong> {{ req.food_donation.quantity_unit }}
+            </div>
+          </div>
+
+          <form method="POST" action="{{ url_for('ngo.feedback', request_id=req.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="mb-4 text-center">
+              <label class="form-label fw-bold d-block mb-2">Overall Experience Rating</label>
+              <div class="star-rating d-inline-flex gap-2 fs-2 cursor-pointer">
+                {% for i in range(5, 0, -1) %}
+                  <input type="radio" name="rating" id="star{{ i }}" value="{{ i }}" {% if i == 5 %}checked{% endif %} style="display:none;">
+                  <label for="star{{ i }}" data-value="{{ i }}" title="{{ i }} Stars">
+                    <i class="bi bi-star-fill text-warning"></i>
+                  </label>
+                {% endfor %}
+              </div>
+              <small class="text-muted d-block mt-1">Click to select 1 to 5 stars</small>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label fw-semibold small">Comments / Food Condition / Timeliness</label>
+              <textarea name="comment" class="form-control rounded-3" rows="4" placeholder="How was the food temperature, packaging quality, and donor staff cooperation? Did it feed your intended recipients smoothly?" required></textarea>
+            </div>
+
+            <div class="d-grid">
+              <button type="submit" class="btn btn-warning btn-lg rounded-pill fw-bold text-dark shadow-sm">
+                <i class="bi bi-send-check me-2"></i>Submit Review
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

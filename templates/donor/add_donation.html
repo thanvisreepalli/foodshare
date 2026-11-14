@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+{% block title %}Add Donation — FoodShare{% endblock %}
+
+{% block content %}
+<div class="d-flex" style="min-height:100vh; background:#f4f6f9;">
+  {% include "donor/_sidebar.html" %}
+
+  <div class="flex-grow-1" style="margin-left:260px; padding:2rem;">
+    <!-- Header -->
+    <div class="mb-4">
+      <h4 class="fw-bold mb-0 text-dark"><i class="bi bi-plus-circle-fill text-success me-2"></i>Add New Donation</h4>
+      <small class="text-muted">Fill in the details below to list your food donation.</small>
+    </div>
+
+    <div class="row g-4">
+      <!-- Form -->
+      <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-3">
+          <div class="card-body p-4">
+            <form method="POST" action="{{ url_for('donor.add_donation') }}"
+                  enctype="multipart/form-data" novalidate id="donationForm">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+              <!-- Food Details -->
+              <h6 class="fw-bold text-success mb-3 pb-2 border-bottom">
+                <i class="bi bi-info-circle me-2"></i>Food Details
+              </h6>
+
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Food Name <span class="text-danger">*</span></label>
+                <input type="text" name="food_name" class="form-control" placeholder="e.g. Biryani, Bread Loaves"
+                       value="{{ form.food_name.data if form else '' }}" required maxlength="120">
+                <div class="invalid-feedback">Please enter a food name.</div>
+              </div>
+
+              <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold">Category <span class="text-danger">*</span></label>
+                  <select name="category" class="form-select" required>
+                    <option value="" disabled {% if not (form and form.category.data) %}selected{% endif %}>Select category</option>
+                    {% for val, label in [('cooked','Cooked Food'),('raw','Raw / Vegetables'),('packaged','Packaged / Sealed'),('beverages','Beverages'),('other','Other')] %}
+                      <option value="{{ val }}" {% if form and form.category.data == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                  </select>
+                  <div class="invalid-feedback">Please select a category.</div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold">Storage Conditions <span class="text-danger">*</span></label>
+                  <select name="storage_conditions" class="form-select" required>
+                    <option value="" disabled {% if not (form and form.storage_conditions.data) %}selected{% endif %}>Select storage</option>
+                    {% for val, label in [('room_temp','Room Temperature'),('refrigerated','Refrigerated'),('frozen','Frozen'),('dry_storage','Dry Storage')] %}
+                      <option value="{{ val }}" {% if form and form.storage_conditions.data == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                  </select>
+                  <div class="invalid-feedback">Please select storage conditions.</div>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Description</label>
+                <textarea name="description" class="form-control" rows="3"
+                          placeholder="Describe the food: ingredients, allergens, servings info...">{{ form.description.data if form else '' }}</textarea>
+              </div>
+
+              <!-- Quantity -->
+              <h6 class="fw-bold text-success mb-3 pb-2 border-bottom mt-4">
+                <i class="bi bi-123 me-2"></i>Quantity
+              </h6>
+              <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold">Quantity <span class="text-danger">*</span></label>
+                  <input type="number" name="quantity" class="form-control" placeholder="e.g. 10"
+                         min="0.1" step="0.1" value="{{ form.quantity.data if form else '' }}" required>
+                  <div class="invalid-feedback">Please enter a valid quantity.</div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold">Unit <span class="text-danger">*</span></label>
+                  <select name="quantity_unit" class="form-select" required>
+                    {% for val in ['kg','liters','servings','packs','boxes'] %}
+                      <option value="{{ val }}" {% if form and form.quantity_unit.data == val %}selected{% endif %}>{{ val | title }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+
+              <!-- Dates -->
+              <h6 class="fw-bold text-success mb-3 pb-2 border-bottom mt-4">
+                <i class="bi bi-calendar me-2"></i>Dates & Timing
+              </h6>
+              <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold">Preparation Date & Time <span class="text-danger">*</span></label>
+                  <input type="datetime-local" name="preparation_date" class="form-control"
+                         value="{{ form.preparation_date.data | datetimeformat if form and form.preparation_date.data else '' }}" required>
+                  <div class="invalid-feedback">Please enter preparation date & time.</div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold">Expiry / Pickup Deadline <span class="text-danger">*</span></label>
+                  <input type="datetime-local" name="expiry_datetime" class="form-control"
+                         value="{{ form.expiry_datetime.data | datetimeformat if form and form.expiry_datetime.data else '' }}" required>
+                  <div class="invalid-feedback">Please enter expiry/pickup deadline.</div>
+                </div>
+              </div>
+
+              <!-- Location -->
+              <h6 class="fw-bold text-success mb-3 pb-2 border-bottom mt-4">
+                <i class="bi bi-geo-alt me-2"></i>Pickup Location
+              </h6>
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Pickup Address <span class="text-danger">*</span></label>
+                <input type="text" name="pickup_location" class="form-control"
+                       placeholder="Street address or landmark"
+                       value="{{ form.pickup_location.data if form else '' }}" required>
+              </div>
+              <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                  <label class="form-label fw-semibold">City <span class="text-danger">*</span></label>
+                  <input type="text" name="city" class="form-control" placeholder="City"
+                         value="{{ form.city.data if form else current_user.city }}" required>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label fw-semibold">State <span class="text-danger">*</span></label>
+                  <input type="text" name="state" class="form-control" placeholder="State"
+                         value="{{ form.state.data if form else current_user.state }}" required>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label fw-semibold">Pincode <span class="text-danger">*</span></label>
+                  <input type="text" name="pincode" class="form-control" placeholder="6-digit PIN"
+                         pattern="[0-9]{6}" maxlength="6"
+                         value="{{ form.pincode.data if form else '' }}" required>
+                  <div class="invalid-feedback">Enter a valid 6-digit pincode.</div>
+                </div>
+              </div>
+
+              <!-- Image -->
+              <h6 class="fw-bold text-success mb-3 pb-2 border-bottom mt-4">
+                <i class="bi bi-image me-2"></i>Food Image
+              </h6>
+              <div class="mb-4">
+                <label class="form-label fw-semibold">Upload Photo (optional)</label>
+                <input type="file" name="image" class="form-control" id="foodImageInput"
+                       accept="image/jpeg,image/png,image/webp">
+                <div class="form-text">Max 5MB. JPEG, PNG or WebP.</div>
+                <div id="imagePreviewContainer" class="mt-3 d-none">
+                  <img id="imagePreview" src="#" alt="Preview"
+                       class="rounded-3 shadow-sm" style="max-height:220px; max-width:100%; object-fit:cover;">
+                  <button type="button" class="btn btn-sm btn-outline-danger ms-2 mt-2" id="clearImageBtn">
+                    <i class="bi bi-x-circle me-1"></i>Remove
+                  </button>
+                </div>
+              </div>
+
+              <!-- Buttons -->
+              <div class="d-flex gap-2 flex-wrap">
+                <button type="submit" class="btn btn-success px-4">
+                  <i class="bi bi-check-circle me-1"></i>Submit Donation
+                </button>
+                <button type="reset" class="btn btn-outline-secondary px-4" id="resetBtn">
+                  <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+                </button>
+                <a href="{{ url_for('donor.dashboard') }}" class="btn btn-link text-muted">Cancel</a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tips sidebar -->
+      <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-3 bg-success bg-opacity-10 border-success mb-3">
+          <div class="card-body">
+            <h6 class="fw-bold text-success mb-3"><i class="bi bi-lightbulb me-2"></i>Tips for a Good Listing</h6>
+            <ul class="small text-muted mb-0 ps-3">
+              <li class="mb-2">Use clear, descriptive food names.</li>
+              <li class="mb-2">Set a realistic pickup deadline (not beyond expiry).</li>
+              <li class="mb-2">Upload a clear photo of the food.</li>
+              <li class="mb-2">Mention allergens or special storage needs in the description.</li>
+              <li>Include accurate pickup location so NGOs can plan.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card border-0 shadow-sm rounded-3">
+          <div class="card-body">
+            <h6 class="fw-bold mb-2 text-muted small text-uppercase">Food Safety Note</h6>
+            <p class="small text-muted mb-0">
+              Only donate food that is safe for consumption. Cooked food should be shared within
+              <strong>4 hours</strong> of preparation if unrefrigerated.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const form = document.getElementById('donationForm');
+  const imgInput = document.getElementById('foodImageInput');
+  const preview = document.getElementById('imagePreview');
+  const previewContainer = document.getElementById('imagePreviewContainer');
+  const clearBtn = document.getElementById('clearImageBtn');
+
+  // Image preview
+  imgInput.addEventListener('change', function () {
+    const file = this.files[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      alert('Image must be under 5MB.');
+      this.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = e => {
+      preview.src = e.target.result;
+      previewContainer.classList.remove('d-none');
+    };
+    reader.readAsDataURL(file);
+  });
+
+  clearBtn.addEventListener('click', () => {
+    imgInput.value = '';
+    preview.src = '#';
+    previewContainer.classList.add('d-none');
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    imgInput.value = '';
+    preview.src = '#';
+    previewContainer.classList.add('d-none');
+  });
+
+  // Bootstrap validation
+  form.addEventListener('submit', function (e) {
+    if (!form.checkValidity()) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    form.classList.add('was-validated');
+  });
+})();
+</script>
+{% endblock %}

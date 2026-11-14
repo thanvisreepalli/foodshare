@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% from "ngo/_sidebar.html" import ngo_sidebar %}
+
+{% block title %}My Food Requests — FoodShare NGO{% endblock %}
+
+{% block content %}
+<div class="d-flex" style="min-height:100vh; background:#f4f6f9;">
+  {{ ngo_sidebar('my_requests') }}
+
+  <div class="flex-grow-1" style="margin-left:260px; padding:2rem;">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <div>
+        <h4 class="fw-bold mb-0 text-dark"><i class="bi bi-clipboard-check-fill text-primary me-2"></i>My Food Requests</h4>
+        <small class="text-muted">Track status of your requested food, pickup ETAs, and collection confirmations.</small>
+      </div>
+      <a href="{{ url_for('ngo.available_food') }}" class="btn btn-outline-primary rounded-pill">
+        <i class="bi bi-search me-1"></i>Find More Food
+      </a>
+    </div>
+
+    {% if requests and requests.items %}
+      <div class="row g-3">
+        {% for req in requests.items %}
+          <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+              <div class="row align-items-center g-3">
+                <div class="col-md-7">
+                  <div class="d-flex align-items-center gap-2 mb-2">
+                    {% if req.status == 'approved' %}
+                      <span class="badge bg-success px-3 py-1 rounded-pill"><i class="bi bi-check2-circle me-1"></i>Approved — Ready for Pickup</span>
+                    {% elif req.status == 'pending' %}
+                      <span class="badge bg-warning text-dark px-3 py-1 rounded-pill"><i class="bi bi-hourglass-split me-1"></i>Pending Donor Approval</span>
+                    {% elif req.status == 'collected' %}
+                      <span class="badge bg-primary px-3 py-1 rounded-pill"><i class="bi bi-patch-check-fill me-1"></i>Collected &amp; Distributed</span>
+                    {% elif req.status == 'rejected' %}
+                      <span class="badge bg-danger px-3 py-1 rounded-pill">Rejected</span>
+                    {% else %}
+                      <span class="badge bg-secondary px-3 py-1 rounded-pill">{{ req.status | capitalize }}</span>
+                    {% endif %}
+                    <span class="text-muted small"><i class="bi bi-clock me-1"></i>Requested {{ req.created_at.strftime('%d %b %Y') }}</span>
+                  </div>
+
+                  <h5 class="fw-bold mb-1">{{ req.food_donation.food_name }}</h5>
+                  <div class="text-muted small mb-2">
+                    Quantity: <strong>{{ req.quantity_requested }}</strong> {{ req.food_donation.quantity_unit }} |
+                    Donor: <strong>{{ req.food_donation.donor.name }}</strong> ({{ req.food_donation.city }})
+                  </div>
+                  <div class="small text-muted">
+                    <i class="bi bi-geo-alt me-1 text-danger"></i>Pickup Location: {{ req.food_donation.pickup_location }}
+                  </div>
+                  {% if req.pickup_date %}
+                    <div class="small text-dark fw-semibold mt-1">
+                      <i class="bi bi-calendar-event text-warning me-1"></i>Scheduled Pickup: {{ req.pickup_date.strftime('%d %b %Y') }} {{ req.pickup_time.strftime('%I:%M %p') if req.pickup_time else '' }}
+                    </div>
+                  {% endif %}
+                </div>
+
+                <div class="col-md-5 text-md-end">
+                  {% if req.status == 'pending' %}
+                    <form method="POST" action="{{ url_for('ngo.cancel_request', id=req.id) }}" onsubmit="return confirm('Are you sure you want to cancel this request?')">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="btn btn-outline-danger rounded-pill px-4">
+                        <i class="bi bi-x-circle me-1"></i>Cancel Request
+                      </button>
+                    </form>
+
+                  {% elif req.status == 'approved' %}
+                    <div class="text-start text-md-end">
+                      <span class="badge bg-success-subtle text-success p-2 rounded-pill d-inline-block mb-2">
+                        <i class="bi bi-telephone me-1"></i>Donor Contact: {{ req.food_donation.donor.phone }}
+                      </span>
+                      <p class="small text-muted mb-2">When food is collected, donor confirms handover.</p>
+                      <form method="POST" action="{{ url_for('ngo.confirm_collection', id=req.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">
+                          <i class="bi bi-check-all me-1"></i>Confirm Received
+                        </button>
+                      </form>
+                    </div>
+
+                  {% elif req.status == 'collected' %}
+                    {% if not req.feedback %}
+                      <a href="{{ url_for('ngo.feedback', request_id=req.id) }}" class="btn btn-warning rounded-pill px-4 fw-bold text-dark shadow-sm">
+                        <i class="bi bi-star-fill me-1"></i>Leave Feedback
+                      </a>
+                    {% else %}
+                      <span class="badge bg-light text-muted p-2 rounded-pill border">
+                        <i class="bi bi-star-fill text-warning me-1"></i>Feedback Submitted ({{ req.feedback.rating }}★)
+                      </span>
+                    {% endif %}
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      {% if requests.pages > 1 %}
+        <nav class="mt-4 d-flex justify-content-center">
+          <ul class="pagination pagination-sm">
+            {% if requests.has_prev %}
+              <li class="page-item"><a class="page-link" href="{{ url_for('ngo.my_requests', page=requests.prev_num) }}">Previous</a></li>
+            {% endif %}
+            {% for p in requests.iter_pages() %}
+              {% if p %}
+                <li class="page-item {% if p == requests.page %}active{% endif %}"><a class="page-link" href="{{ url_for('ngo.my_requests', page=p) }}">{{ p }}</a></li>
+              {% endif %}
+            {% endfor %}
+            {% if requests.has_next %}
+              <li class="page-item"><a class="page-link" href="{{ url_for('ngo.my_requests', page=requests.next_num) }}">Next</a></li>
+            {% endif %}
+          </ul>
+        </nav>
+      {% endif %}
+
+    {% else %}
+      <div class="card p-5 text-center border-0 shadow-sm rounded-4 bg-white">
+        <i class="bi bi-clipboard-x fs-1 text-muted mb-3 opacity-50"></i>
+        <h5 class="fw-bold">You have no active food requests</h5>
+        <p class="text-muted small">Browse listings in your community and request surplus food for your relief center.</p>
+        <div>
+          <a href="{{ url_for('ngo.available_food') }}" class="btn btn-primary rounded-pill px-4">Browse Available Food</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

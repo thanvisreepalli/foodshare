@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% from "ngo/_sidebar.html" import ngo_sidebar %}
+
+{% block title %}{{ donation.food_name }} — FoodShare{% endblock %}
+
+{% block content %}
+<div class="d-flex" style="min-height:100vh; background:#f4f6f9;">
+  {{ ngo_sidebar('available_food') }}
+
+  <div class="flex-grow-1" style="margin-left:260px; padding:2rem;">
+    <div class="mb-4">
+      <a href="{{ url_for('ngo.available_food') }}" class="btn btn-sm btn-outline-secondary rounded-pill mb-2">
+        <i class="bi bi-arrow-left me-1"></i>Back to Listings
+      </a>
+      <h3 class="fw-bold mb-0 text-dark">{{ donation.food_name }}</h3>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white mb-4">
+          <div style="height: 320px; background: #e9ecef;" class="position-relative">
+            {% if donation.image_filename %}
+              <img src="{{ url_for('static', filename='uploads/donations/' ~ donation.image_filename) }}" class="w-100 h-100 object-fit-cover" alt="{{ donation.food_name }}">
+            {% else %}
+              <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-muted">
+                <i class="bi bi-basket2-fill fs-1 text-primary opacity-50 mb-2"></i>
+                <span class="fw-semibold">No Image Uploaded</span>
+              </div>
+            {% endif %}
+            <span class="badge bg-primary position-absolute top-0 start-0 m-3 px-3 py-2 rounded-pill fs-6">
+              {{ donation.category | capitalize }}
+            </span>
+          </div>
+          <div class="card-body p-4">
+            <h5 class="fw-bold mb-3 text-dark">About this Donation</h5>
+            <p class="text-muted leading-relaxed">
+              {{ donation.description or 'No specific description provided. Prepared safely following commercial food safety and handling protocols.' }}
+            </p>
+
+            <div class="row g-3 mt-3">
+              <div class="col-sm-6">
+                <div class="p-3 bg-light rounded-3 border">
+                  <small class="text-muted d-block mb-1">Available Quantity</small>
+                  <strong class="text-dark fs-5">{{ donation.quantity }}</strong> {{ donation.quantity_unit }}
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="p-3 bg-light rounded-3 border">
+                  <small class="text-muted d-block mb-1">Storage Condition</small>
+                  <strong class="text-dark fs-5">{{ donation.storage_conditions or 'Room Temp' }}</strong>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="p-3 bg-light rounded-3 border">
+                  <small class="text-muted d-block mb-1">Pickup Deadline</small>
+                  <strong class="text-danger">{{ donation.pickup_deadline.strftime('%d %b %Y, %I:%M %p') if donation.pickup_deadline else 'N/A' }}</strong>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="p-3 bg-light rounded-3 border">
+                  <small class="text-muted d-block mb-1">Pickup Address</small>
+                  <strong class="text-dark">{{ donation.pickup_location }}, {{ donation.city }}</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <!-- Request Food Action Card -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+          <h5 class="fw-bold text-dark mb-3"><i class="bi bi-box2-heart text-primary me-2"></i>Request this Food</h5>
+
+          {% if already_requested %}
+            <div class="alert alert-info border-0 rounded-3 mb-0">
+              <i class="bi bi-info-circle me-1"></i>You already have an active request for this food.
+              <div class="mt-2">
+                <a href="{{ url_for('ngo.my_requests') }}" class="btn btn-sm btn-primary rounded-pill">View My Requests</a>
+              </div>
+            </div>
+          {% elif donation.status != 'available' %}
+            <div class="alert alert-secondary border-0 rounded-3 mb-0">
+              <i class="bi bi-lock me-1"></i>This food listing is currently <strong>{{ donation.status }}</strong>.
+            </div>
+          {% else %}
+            <form method="POST" action="{{ url_for('ngo.request_food', id=donation.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">Quantity Needed <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <input type="number" name="quantity_requested" class="form-control" max="{{ donation.quantity }}" min="1" step="0.1" value="{{ donation.quantity }}" required>
+                  <span class="input-group-text bg-light">{{ donation.quantity_unit }}</span>
+                </div>
+                <small class="text-muted" style="font-size: 0.75rem;">Max available: {{ donation.quantity }} {{ donation.quantity_unit }}</small>
+              </div>
+
+              <div class="row g-2 mb-3">
+                <div class="col-6">
+                  <label class="form-label fw-semibold small">Pickup Date</label>
+                  <input type="date" name="pickup_date" class="form-control" required>
+                </div>
+                <div class="col-6">
+                  <label class="form-label fw-semibold small">Pickup Time</label>
+                  <input type="time" name="pickup_time" class="form-control" required>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">Vehicle &amp; Distribution Plan Notes</label>
+                <textarea name="notes" class="form-control" rows="3" placeholder="e.g. Van with insulated storage. Distributing to 80 children at shelter by 7 PM."></textarea>
+              </div>
+
+              <div class="d-grid">
+                <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-bold shadow-sm">
+                  <i class="bi bi-send-fill me-2"></i>Submit Food Request
+                </button>
+              </div>
+            </form>
+          {% endif %}
+        </div>
+
+        <!-- Donor Information Card -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+          <h6 class="fw-bold text-dark mb-3"><i class="bi bi-person-check text-success me-2"></i>Donor Information</h6>
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="rounded-circle bg-success text-white fw-bold fs-4 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+              {{ donor.name[0].upper() if donor else 'D' }}
+            </div>
+            <div>
+              <h6 class="fw-bold mb-0">{{ donor.name if donor else 'Donor' }}</h6>
+              <span class="badge bg-success-subtle text-success small">Registered Partner</span>
+            </div>
+          </div>
+          <p class="small text-muted mb-1"><i class="bi bi-geo-alt me-1 text-danger"></i>Location: {{ donation.city }}, {{ donation.state }}</p>
+          <p class="small text-muted mb-0"><i class="bi bi-clock-history me-1 text-primary"></i>Listed: {{ donation.created_at.strftime('%d %b %Y, %I:%M %p') }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

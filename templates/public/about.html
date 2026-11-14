@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}About Us{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-white border-bottom">
+  <div class="container py-4">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="text-success fw-bold text-uppercase small">Our Mission &amp; Vision</span>
+        <h1 class="fw-bold mt-1 mb-4">Bridging Surplus Food to Hungry Hearts</h1>
+        <p class="text-muted lead fs-6">
+          Every year, millions of tons of edible, safe, and nutritious food are discarded by the hospitality industry while millions of men, women, and children face hunger. FoodShare exists to eliminate this paradox.
+        </p>
+        <p class="text-muted">
+          By deploying intuitive digital tools, verified logistics coordination, and administrative oversight, we transform potential food waste into immediate life-saving meals.
+        </p>
+        <div class="row g-3 mt-3">
+          <div class="col-sm-6">
+            <div class="p-3 border rounded-3 bg-light">
+              <h4 class="fw-bold text-success mb-1">0% Waste</h4>
+              <small class="text-muted">Our zero-landfill target for registered commercial food partners.</small>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 border rounded-3 bg-light">
+              <h4 class="fw-bold text-warning mb-1">100% Verified</h4>
+              <small class="text-muted">Government and DARPAN ID verification on all NGO partners.</small>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card p-4 border-0 shadow-lg bg-light rounded-4">
+          <h4 class="fw-bold text-dark mb-3"><i class="bi bi-bullseye text-success me-2"></i>Our Core Values</h4>
+          <ul class="list-unstyled mb-0 d-flex flex-column gap-3">
+            <li class="d-flex gap-3">
+              <i class="bi bi-heart-fill text-danger fs-4 mt-1"></i>
+              <div>
+                <h6 class="fw-bold mb-1">Compassion &amp; Dignity</h6>
+                <p class="text-muted small mb-0">Every meal is handled with the highest standards of culinary hygiene and human respect.</p>
+              </div>
+            </li>
+            <li class="d-flex gap-3">
+              <i class="bi bi-lightning-charge-fill text-warning fs-4 mt-1"></i>
+              <div>
+                <h6 class="fw-bold mb-1">Swift Redistribution</h6>
+                <p class="text-muted small mb-0">Food is perishable. Our real-time coordination guarantees timely pickups within shelf-life windows.</p>
+              </div>
+            </li>
+            <li class="d-flex gap-3">
+              <i class="bi bi-shield-check text-success fs-4 mt-1"></i>
+              <div>
+                <h6 class="fw-bold mb-1">Radical Transparency</h6>
+                <p class="text-muted small mb-0">Auditable distribution records, verification badges, and reciprocal reviews ensure trust.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ IMPACT STATS ══ -->
+<section class="py-5" style="background-color: #f7faf7;">
+  <div class="container py-4 text-center">
+    <h2 class="fw-bold mb-2">Our Collective Impact</h2>
+    <p class="text-muted mb-5 mx-auto" style="max-width: 600px;">Every contribution on FoodShare feeds real families and reduces greenhouse emissions.</p>
+    <div class="row g-4">
+      <div class="col-6 col-md-3">
+        <div class="p-4 bg-white rounded-4 shadow-sm border">
+          <i class="bi bi-bag-heart-fill fs-1 text-success mb-2 d-block"></i>
+          <h3 class="fw-bold mb-1">10,000+</h3>
+          <span class="text-muted small">Meals Distributed</span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="p-4 bg-white rounded-4 shadow-sm border">
+          <i class="bi bi-truck fs-1 text-primary mb-2 d-block"></i>
+          <h3 class="fw-bold mb-1">98.4%</h3>
+          <span class="text-muted small">Pickup Success Rate</span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="p-4 bg-white rounded-4 shadow-sm border">
+          <i class="bi bi-building fs-1 text-warning mb-2 d-block"></i>
+          <h3 class="fw-bold mb-1">150+</h3>
+          <span class="text-muted small">Hotel &amp; Cafe Partners</span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="p-4 bg-white rounded-4 shadow-sm border">
+          <i class="bi bi-tree-fill fs-1 text-success mb-2 d-block"></i>
+          <h3 class="fw-bold mb-1">14.2 Tons</h3>
+          <span class="text-muted small">CO₂ Emissions Averted</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CALL TO ACTION ══ -->
+<section class="py-5 bg-white text-center">
+  <div class="container py-4">
+    <h3 class="fw-bold mb-3">Ready to make a tangible difference?</h3>
+    <p class="text-muted mb-4 mx-auto" style="max-width: 500px;">Start your donation journey or enroll your NGO distribution center today.</p>
+    <a href="{{ url_for('auth.register') }}" class="btn btn-success btn-lg rounded-pill px-5 fw-bold shadow">
+      Join FoodShare Today
+    </a>
+  </div>
+</section>
+{% endblock %}

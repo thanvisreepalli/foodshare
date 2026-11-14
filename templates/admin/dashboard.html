@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% from "admin/_sidebar.html" import admin_sidebar %}
+
+{% block title %}Admin Dashboard — FoodShare{% endblock %}
+
+{% block content %}
+<div class="d-flex" style="min-height:100vh; background:#f4f6f9;">
+  {{ admin_sidebar('dashboard') }}
+
+  <div class="flex-grow-1" style="margin-left:260px; padding:2rem;">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <div>
+        <h4 class="fw-bold mb-0 text-dark"><i class="bi bi-speedometer2 text-danger me-2"></i>Platform Administration</h4>
+        <small class="text-muted">Real-time surveillance of food rescues, charities, and donor participation.</small>
+      </div>
+      <div>
+        <a href="{{ url_for('admin.ngo_verification') }}" class="btn btn-warning rounded-pill px-3 fw-bold text-dark position-relative">
+          <i class="bi bi-shield-check me-1"></i>Verifications Queue
+          {% if pending_verifications > 0 %}
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+              {{ pending_verifications }}
+            </span>
+          {% endif %}
+        </a>
+      </div>
+    </div>
+
+    <!-- Stats Matrix -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-4 col-xl-2">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <i class="bi bi-gift-fill text-success fs-4"></i>
+            <span class="small text-muted fw-semibold">Donors</span>
+          </div>
+          <div class="h3 fw-bolder mb-0 text-dark">{{ total_donors }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-xl-2">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <i class="bi bi-building-fill text-primary fs-4"></i>
+            <span class="small text-muted fw-semibold">NGOs</span>
+          </div>
+          <div class="h3 fw-bolder mb-0 text-dark">{{ total_ngos }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-xl-2">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <i class="bi bi-basket2-fill text-warning fs-4"></i>
+            <span class="small text-muted fw-semibold">Active Food</span>
+          </div>
+          <div class="h3 fw-bolder mb-0 text-dark">{{ active_donations }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-xl-2">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <i class="bi bi-clipboard-check-fill text-info fs-4"></i>
+            <span class="small text-muted fw-semibold">Requests</span>
+          </div>
+          <div class="h3 fw-bolder mb-0 text-dark">{{ total_requests }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-xl-2">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <i class="bi bi-bag-check-fill text-purple fs-4" style="color:#6f42c1;"></i>
+            <span class="small text-muted fw-semibold">Handovers</span>
+          </div>
+          <div class="h3 fw-bolder mb-0 text-dark">{{ meals_served }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-xl-2">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <i class="bi bi-shield-exclamation text-danger fs-4"></i>
+            <span class="small text-muted fw-semibold">Pending Verif.</span>
+          </div>
+          <div class="h3 fw-bolder mb-0 text-danger">{{ pending_verifications }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Shortcuts & Recent Activity -->
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 bg-white">
+          <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center pt-4 px-4">
+            <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-activity text-danger me-2"></i>Live System Activity Log</h6>
+            <a href="{{ url_for('admin.requests_list') }}" class="btn btn-sm btn-outline-secondary rounded-pill">View All Requests</a>
+          </div>
+          <div class="card-body p-0">
+            {% if recent_activity %}
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th class="ps-4">Request ID</th>
+                      <th>Food Item</th>
+                      <th>NGO Beneficiary</th>
+                      <th>Quantity</th>
+                      <th>Status</th>
+                      <th>Timestamp</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for req in recent_activity %}
+                      <tr>
+                        <td class="ps-4"><span class="badge bg-light text-dark border">#REQ-{{ req.id }}</span></td>
+                        <td><strong>{{ req.food_donation.food_name }}</strong></td>
+                        <td>{{ req.ngo.name }}</td>
+                        <td>{{ req.quantity_requested }} {{ req.food_donation.quantity_unit }}</td>
+                        <td>
+                          {% if req.status == 'collected' %}
+                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">Fulfilled</span>
+                          {% elif req.status == 'approved' %}
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill">Approved</span>
+                          {% elif req.status == 'pending' %}
+                            <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill">Pending</span>
+                          {% else %}
+                            <span class="badge bg-secondary-subtle text-secondary rounded-pill">{{ req.status }}</span>
+                          {% endif %}
+                        </td>
+                        <td class="small text-muted">{{ req.created_at.strftime('%d %b, %I:%M %p') }}</td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% else %}
+              <div class="text-center py-5 text-muted">
+                No recent activity logged yet.
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+          <h6 class="fw-bold text-dark mb-3"><i class="bi bi-lightning-charge text-warning me-2"></i>Quick Actions</h6>
+          <div class="d-grid gap-2">
+            <a href="{{ url_for('admin.ngo_verification') }}" class="btn btn-outline-warning text-dark text-start rounded-3 p-3">
+              <i class="bi bi-shield-check me-2 text-warning fs-5"></i>
+              <strong>Review NGO Documents</strong>
+              <small class="d-block text-muted">Verify or reject incoming charity applications</small>
+            </a>
+            <a href="{{ url_for('admin.donors') }}" class="btn btn-outline-success text-start rounded-3 p-3">
+              <i class="bi bi-gift me-2 text-success fs-5"></i>
+              <strong>Manage Donors</strong>
+              <small class="d-block text-muted">Audit and activate/deactivate donor accounts</small>
+            </a>
+            <a href="{{ url_for('admin.reports') }}" class="btn btn-outline-primary text-start rounded-3 p-3">
+              <i class="bi bi-file-earmark-bar-graph me-2 text-primary fs-5"></i>
+              <strong>Analytics &amp; Reports</strong>
+              <small class="d-block text-muted">Generate distribution summaries &amp; metrics</small>
+            </a>
+          </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-chat-left-text text-info me-2"></i>Contact Messages</h6>
+            <span class="badge bg-info-subtle text-info">{{ unread_messages }} unread</span>
+          </div>
+          <p class="small text-muted mb-3">Community and partnership inquiries submitted via the public contact portal.</p>
+          <a href="{{ url_for('admin.contact_messages') }}" class="btn btn-sm btn-outline-info rounded-pill w-100">
+            Open Inquiries Inbox
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

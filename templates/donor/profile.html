@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Donor Profile Settings — FoodShare{% endblock %}
+
+{% block content %}
+<div class="d-flex" style="min-height:100vh; background:#f4f6f9;">
+  {% include "donor/_sidebar.html" %}
+
+  <div class="flex-grow-1" style="margin-left:260px; padding:2rem;">
+    <div class="mb-4">
+      <h4 class="fw-bold mb-0 text-dark"><i class="bi bi-person-circle text-success me-2"></i>Donor Profile &amp; Settings</h4>
+      <small class="text-muted">Manage your business contact details and establishment information.</small>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+          <form method="POST" action="{{ url_for('donor.profile') }}" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <h6 class="fw-bold text-success mb-3 pb-2 border-bottom"><i class="bi bi-shop me-2"></i>Establishment Information</h6>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small">Contact Person Name</label>
+                <input type="text" name="name" class="form-control" value="{{ current_user.name }}" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small">Email Address</label>
+                <input type="email" class="form-control" value="{{ current_user.email }}" disabled readonly>
+                <small class="text-muted" style="font-size: 0.72rem;">Email cannot be changed.</small>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small">Phone Number</label>
+                <input type="tel" name="phone" class="form-control" value="{{ current_user.phone or '' }}" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small">Donor Category / Type</label>
+                <select name="donor_type" class="form-select">
+                  {% for t in ['restaurant', 'hotel', 'event', 'individual', 'other'] %}
+                    <option value="{{ t }}" {% if donor_profile and donor_profile.donor_type == t %}selected{% endif %}>{{ t | capitalize }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-semibold small">Organization / Brand Name</label>
+                <input type="text" name="org_name" class="form-control" value="{{ (donor_profile.org_name if donor_profile else '') or '' }}" placeholder="Green Leaf Bistro &amp; Cafe">
+              </div>
+            </div>
+
+            <h6 class="fw-bold text-success mb-3 pb-2 border-bottom mt-4"><i class="bi bi-geo-alt me-2"></i>Primary Pickup Address</h6>
+            <div class="row g-3 mb-4">
+              <div class="col-12">
+                <label class="form-label fw-semibold small">Street Address / Landmark</label>
+                <input type="text" name="address" class="form-control" value="{{ current_user.address or '' }}">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small">City</label>
+                <input type="text" name="city" class="form-control" value="{{ current_user.city or '' }}" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small">State</label>
+                <input type="text" name="state" class="form-control" value="{{ current_user.state or '' }}">
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-success rounded-pill px-5 fw-bold shadow-sm">
+              <i class="bi bi-check-lg me-1"></i>Save Profile
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white text-center">
+          <div class="rounded-circle bg-success text-white fw-bold fs-1 d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 80px; height: 80px;">
+            {{ current_user.name[0].upper() }}
+          </div>
+          <h5 class="fw-bold mb-1">{{ current_user.name }}</h5>
+          <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 rounded-pill mb-3">
+            Registered Food Donor
+          </span>
+          <p class="small text-muted mb-0"><i class="bi bi-calendar-check me-1"></i>Partner since {{ current_user.created_at.strftime('%B %Y') }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

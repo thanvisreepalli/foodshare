@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "admin/_sidebar.html" import admin_sidebar %}
+
+{% block title %}Contact Inquiries — FoodShare Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex" style="min-height:100vh; background:#f4f6f9;">
+  {{ admin_sidebar('contact_messages') }}
+
+  <div class="flex-grow-1" style="margin-left:260px; padding:2rem;">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <div>
+        <h4 class="fw-bold mb-0 text-dark"><i class="bi bi-chat-left-dots-fill text-info me-2"></i>Contact Inquiries &amp; Messages</h4>
+        <small class="text-muted">Inbound messages from visitors, potential donors, and community volunteers.</small>
+      </div>
+    </div>
+
+    {% if messages and messages.items %}
+      <div class="row g-3">
+        {% for msg in messages.items %}
+          <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                  <h5 class="fw-bold mb-1 text-dark">{{ msg.subject }}</h5>
+                  <div class="small text-muted">
+                    From: <strong>{{ msg.name }}</strong> (<a href="mailto:{{ msg.email }}" class="text-primary text-decoration-none">{{ msg.email }}</a>)
+                  </div>
+                </div>
+                <small class="text-muted">{{ msg.created_at.strftime('%d %b %Y, %I:%M %p') }}</small>
+              </div>
+
+              <div class="p-3 bg-light rounded-3 my-2 border">
+                <p class="small text-dark mb-0">{{ msg.message }}</p>
+              </div>
+
+              <div class="d-flex justify-content-end gap-2 mt-2">
+                <a href="mailto:{{ msg.email }}?subject=Re: {{ msg.subject }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                  <i class="bi bi-reply-fill me-1"></i>Reply via Email
+                </a>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      {% if messages.pages > 1 %}
+        <nav class="mt-4 d-flex justify-content-center">
+          <ul class="pagination pagination-sm">
+            {% if messages.has_prev %}
+              <li class="page-item"><a class="page-link" href="{{ url_for('admin.contact_messages', page=messages.prev_num) }}">Previous</a></li>
+            {% endif %}
+            {% for p in messages.iter_pages() %}
+              {% if p %}
+                <li class="page-item {% if p == messages.page %}active{% endif %}"><a class="page-link" href="{{ url_for('admin.contact_messages', page=p) }}">{{ p }}</a></li>
+              {% endif %}
+            {% endfor %}
+            {% if messages.has_next %}
+              <li class="page-item"><a class="page-link" href="{{ url_for('admin.contact_messages', page=messages.next_num) }}">Next</a></li>
+            {% endif %}
+          </ul>
+        </nav>
+      {% endif %}
+
+    {% else %}
+      <div class="card p-5 text-center border-0 shadow-sm rounded-4 bg-white">
+        <i class="bi bi-inbox fs-1 text-muted mb-3 opacity-50"></i>
+        <h5 class="fw-bold">No messages in inbox</h5>
+        <p class="text-muted small">Inquiries submitted through the Contact Us form will appear here.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

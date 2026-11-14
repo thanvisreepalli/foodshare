@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}Available Food Donations{% endblock %}
+
+{% block content %}
+<div class="py-4 bg-white border-bottom">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <h2 class="fw-bold mb-1">Available Food Donations</h2>
+        <p class="text-muted small mb-0">Browse real-time edible food listings ready for pickup by verified charities.</p>
+      </div>
+      <div>
+        {% if current_user.is_authenticated and current_user.role == 'donor' %}
+          <a href="{{ url_for('donor.add_donation') }}" class="btn btn-success rounded-pill fw-bold">
+            <i class="bi bi-plus-circle me-1"></i> Post New Donation
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container py-4">
+  <!-- ══ FILTERS & SEARCH ══ -->
+  <form method="GET" action="{{ url_for('public.available_donations') }}" class="bg-white p-3 rounded-4 shadow-sm mb-4 border">
+    <div class="row g-2 align-items-center">
+      <div class="col-md-5">
+        <div class="input-group">
+          <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+          <input type="text" name="q" value="{{ q or '' }}" class="form-control border-start-0" placeholder="Search by food name, rice, bread, fruits...">
+        </div>
+      </div>
+      <div class="col-md-3">
+        <select name="category" class="form-select">
+          <option value="">All Categories</option>
+          <option value="cooked" {% if category == 'cooked' %}selected{% endif %}>Cooked Meals</option>
+          <option value="raw" {% if category == 'raw' %}selected{% endif %}>Raw Groceries</option>
+          <option value="packaged" {% if category == 'packaged' %}selected{% endif %}>Packaged Food</option>
+          <option value="beverages" {% if category == 'beverages' %}selected{% endif %}>Beverages</option>
+          <option value="other" {% if category == 'other' %}selected{% endif %}>Other</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <input type="text" name="city" value="{{ city or '' }}" class="form-control" placeholder="Filter by City...">
+      </div>
+      <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-success w-100 rounded-3 fw-bold">Filter</button>
+        <a href="{{ url_for('public.available_donations') }}" class="btn btn-outline-secondary rounded-3" title="Clear filters"><i class="bi bi-arrow-counterclockwise"></i></a>
+      </div>
+    </div>
+  </form>
+
+  <!-- ══ FOOD GRID ══ -->
+  {% if donations.items %}
+    <div class="row g-4">
+      {% for food in donations.items %}
+        <div class="col-lg-4 col-md-6 food-item-card" data-title="{{ food.food_name|lower }}" data-category="{{ food.category|lower }}" data-city="{{ food.city|lower }}">
+          <div class="card h-100 shadow-sm border-0 food-card">
+            <div class="position-relative overflow-hidden" style="height: 200px; background: #e9ecef;">
+              {% if food.image_filename %}
+                <img src="{{ url_for('static', filename='uploads/donations/' ~ food.image_filename) }}" class="w-100 h-100 object-fit-cover" alt="{{ food.food_name }}">
+              {% else %}
+                <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-muted bg-light">
+                  <i class="bi bi-basket2-fill fs-1 text-success opacity-50 mb-1"></i>
+                  <span class="small fw-semibold text-uppercase">{{ food.category }}</span>
+                </div>
+              {% endif %}
+              <span class="badge bg-success position-absolute top-0 start-0 m-3 px-3 py-2 rounded-pill shadow-sm">
+                {{ food.category | capitalize }}
+              </span>
+              <span class="badge bg-white text-dark position-absolute top-0 end-0 m-3 px-2 py-1 rounded-pill shadow-sm small">
+                <i class="bi bi-clock me-1 text-danger"></i>
+                {{ food.pickup_deadline.strftime('%d %b, %I:%M %p') if food.pickup_deadline else 'N/A' }}
+              </span>
+            </div>
+            <div class="card-body p-4 d-flex flex-column">
+              <h5 class="fw-bold mb-2 text-dark">{{ food.food_name }}</h5>
+              <p class="text-muted small mb-3 flex-grow-1">
+                {{ food.description[:110] ~ '...' if food.description and food.description|length > 110 else (food.description or 'Prepared with care and ready for immediate collection.') }}
+              </p>
+              <div class="border-top pt-3 mt-auto">
+                <div class="d-flex justify-content-between text-muted small mb-2">
+                  <span><i class="bi bi-box-seam me-1 text-success"></i><strong>{{ food.quantity }}</strong> {{ food.quantity_unit }}</span>
+                  <span><i class="bi bi-geo-alt-fill me-1 text-danger"></i>{{ food.city }}</span>
+                </div>
+                <div class="text-muted small mb-3">
+                  <i class="bi bi-thermometer-half me-1 text-primary"></i>Storage: <strong>{{ food.storage_conditions or 'Room Temperature' }}</strong>
+                </div>
+                <div class="d-grid">
+                  {% if current_user.is_authenticated and current_user.role == 'ngo' %}
+                    <a href="{{ url_for('ngo.food_detail', id=food.id) }}" class="btn btn-success rounded-pill fw-semibold">
+                      <i class="bi bi-bag-plus me-1"></i> Request Food Now
+                    </a>
+                  {% elif current_user.is_authenticated and current_user.role == 'donor' %}
+                    <span class="badge bg-light text-muted p-2 rounded-pill border">Donor View Only</span>
+                  {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-success rounded-pill fw-semibold">
+                      Login as NGO to Request
+                    </a>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- ══ PAGINATION ══ -->
+    {% if donations.pages > 1 %}
+      <nav class="mt-5 d-flex justify-content-center">
+        <ul class="pagination">
+          {% if donations.has_prev %}
+            <li class="page-item">
+              <a class="page-link" href="{{ url_for('public.available_donations', page=donations.prev_num, q=q, category=category, city=city) }}">Previous</a>
+            </li>
+          {% endif %}
+          {% for p in donations.iter_pages() %}
+            {% if p %}
+              <li class="page-item {% if p == donations.page %}active{% endif %}">
+                <a class="page-link" href="{{ url_for('public.available_donations', page=p, q=q, category=category, city=city) }}">{{ p }}</a>
+              </li>
+            {% else %}
+              <li class="page-item disabled"><span class="page-link">…</span></li>
+            {% endif %}
+          {% endfor %}
+          {% if donations.has_next %}
+            <li class="page-item">
+              <a class="page-link" href="{{ url_for('public.available_donations', page=donations.next_num, q=q, category=category, city=city) }}">Next</a>
+            </li>
+          {% endif %}
+        </ul>
+      </nav>
+    {% endif %}
+
+  {% else %}
+    <div class="card p-5 text-center border-0 shadow-sm rounded-4 bg-white">
+      <i class="bi bi-search fs-1 text-muted mb-3"></i>
+      <h5 class="fw-bold">No active donations matched your criteria</h5>
+      <p class="text-muted small">Try searching with a broader keyword, changing the city filter, or checking back soon.</p>
+      <div>
+        <a href="{{ url_for('public.available_donations') }}" class="btn btn-outline-success rounded-pill px-4">Reset Filters</a>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

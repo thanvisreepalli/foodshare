@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Incoming Requests — FoodShare{% endblock %}
+
+{% block content %}
+<div class="d-flex" style="min-height:100vh; background:#f4f6f9;">
+  {% include "donor/_sidebar.html" %}
+
+  <div class="flex-grow-1" style="margin-left:260px; padding:2rem;">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <div>
+        <h4 class="fw-bold mb-0 text-dark"><i class="bi bi-bell-fill text-warning me-2"></i>Incoming NGO Requests</h4>
+        <small class="text-muted">Review, approve, or confirm handover of food to verified NGOs.</small>
+      </div>
+    </div>
+
+    {% if requests and requests.items %}
+      <div class="row g-3">
+        {% for req in requests.items %}
+          <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+              <div class="row align-items-center g-3">
+                <div class="col-md-7">
+                  <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 rounded-pill">
+                      {{ req.status | capitalize }}
+                    </span>
+                    <span class="text-muted small"><i class="bi bi-clock me-1"></i>Requested {{ req.created_at.strftime('%d %b %Y, %I:%M %p') }}</span>
+                  </div>
+
+                  <h5 class="fw-bold mb-1">{{ req.food_donation.food_name }}</h5>
+                  <div class="text-muted small mb-2">
+                    Quantity Requested: <strong class="text-dark">{{ req.quantity_requested }}</strong> {{ req.food_donation.quantity_unit }}
+                    (Total available: {{ req.food_donation.quantity }})
+                  </div>
+
+                  <div class="p-3 bg-light rounded-3 mb-2 border">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                      <i class="bi bi-building text-success"></i>
+                      <strong class="text-dark">{{ req.ngo.name }}</strong>
+                      {% if req.ngo.is_verified %}
+                        <span class="badge bg-success rounded-pill small" title="Admin Verified NGO"><i class="bi bi-check-circle me-1"></i>Verified NGO</span>
+                      {% endif %}
+                    </div>
+                    <div class="small text-muted">
+                      Contact: {{ req.ngo.phone or 'N/A' }} | City: {{ req.ngo.city or req.food_donation.city }}
+                    </div>
+                    {% if req.notes %}
+                      <div class="small text-muted mt-2 fst-italic">
+                        <i class="bi bi-quote"></i>{{ req.notes }}
+                      </div>
+                    {% endif %}
+                    {% if req.pickup_date %}
+                      <div class="small text-dark fw-semibold mt-1">
+                        <i class="bi bi-calendar-check text-warning me-1"></i>Pickup ETA: {{ req.pickup_date.strftime('%d %b %Y') }} {{ req.pickup_time.strftime('%I:%M %p') if req.pickup_time else '' }}
+                      </div>
+                    {% endif %}
+                  </div>
+                </div>
+
+                <div class="col-md-5 text-md-end">
+                  {% if req.status == 'pending' %}
+                    <div class="d-flex gap-2 justify-content-md-end flex-wrap">
+                      <form method="POST" action="{{ url_for('donor.approve_request', id=req.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-success rounded-pill px-4 fw-bold shadow-sm">
+                          <i class="bi bi-check-lg me-1"></i>Approve Request
+                        </button>
+                      </form>
+                      <button type="button" class="btn btn-outline-danger rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#rejectModal{{ req.id }}">
+                        <i class="bi bi-x-lg me-1"></i>Reject
+                      </button>
+                    </div>
+
+                    <!-- Reject Modal -->
+                    <div class="modal fade" id="rejectModal{{ req.id }}" tabindex="-1">
+                      <div class="modal-dialog">
+                        <div class="modal-content rounded-4 border-0">
+                          <form method="POST" action="{{ url_for('donor.reject_request', id=req.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <div class="modal-header">
+                              <h5 class="modal-title fw-bold">Reject Request</h5>
+                              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body text-start">
+                              <p class="small text-muted mb-3">Please specify a reason for rejecting this NGO request:</p>
+                              <textarea name="reason" class="form-control rounded-3" rows="3" placeholder="e.g. Quantity committed to another drive, time conflict..." required></textarea>
+                            </div>
+                            <div class="modal-footer">
+                              <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Cancel</button>
+                              <button type="submit" class="btn btn-danger rounded-pill px-4">Confirm Rejection</button>
+                            </div>
+                          </form>
+                        </div>
+                      </div>
+                    </div>
+
+                  {% elif req.status == 'approved' %}
+                    <div class="p-3 bg-success bg-opacity-10 rounded-3 mb-2 text-start">
+                      <span class="text-success fw-bold d-block"><i class="bi bi-check-circle-fill me-1"></i>Request Approved</span>
+                      <small class="text-muted">Awaiting NGO pickup arrival.</small>
+                    </div>
+                    <form method="POST" action="{{ url_for('donor.confirm_handover', id=req.id) }}" onsubmit="return confirm('Confirm that food has been handed over to the NGO representative?')">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">
+                        <i class="bi bi-box2-heart me-1"></i>Confirm Food Handover
+                      </button>
+                    </form>
+
+                  {% elif req.status == 'collected' %}
+                    <div class="badge bg-success px-3 py-2 rounded-pill fs-6">
+                      <i class="bi bi-patch-check-fill me-1"></i>Handover Completed
+                    </div>
+
+                  {% elif req.status == 'rejected' %}
+                    <span class="badge bg-danger-subtle text-danger px-3 py-2 rounded-pill">Rejected</span>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      {% if requests.pages > 1 %}
+        <nav class="mt-4 d-flex justify-content-center">
+          <ul class="pagination pagination-sm">
+            {% if requests.has_prev %}
+              <li class="page-item"><a class="page-link" href="{{ url_for('donor.requests_list', page=requests.prev_num) }}">Previous</a></li>
+            {% endif %}
+            {% for p in requests.iter_pages() %}
+              {% if p %}
+                <li class="page-item {% if p == requests.page %}active{% endif %}"><a class="page-link" href="{{ url_for('donor.requests_list', page=p) }}">{{ p }}</a></li>
+              {% endif %}
+            {% endfor %}
+            {% if requests.has_next %}
+              <li class="page-item"><a class="page-link" href="{{ url_for('donor.requests_list', page=requests.next_num) }}">Next</a></li>
+            {% endif %}
+          </ul>
+        </nav>
+      {% endif %}
+
+    {% else %}
+      <div class="card p-5 text-center border-0 shadow-sm rounded-4 bg-white">
+        <i class="bi bi-bell-slash fs-1 text-muted mb-3 opacity-50"></i>
+        <h5 class="fw-bold">No incoming food requests at this time</h5>
+        <p class="text-muted small">When verified NGOs request any of your available food listings, they will appear here for your approval.</p>
+        <div>
+          <a href="{{ url_for('donor.add_donation') }}" class="btn btn-success rounded-pill px-4">Post Food Donation</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% macro admin_sidebar(active='') %}
+<div class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon" style="background: #dc3545;"><i class="bi bi-shield-lock-fill"></i></div>
+    <span>FoodShare <small class="fw-normal d-block" style="font-size: 0.72rem; color: #ffc9c9 !important;">Admin Control Panel</small></span>
+  </div>
+  <div class="sidebar-nav">
+    <span class="nav-label">Overview</span>
+    <a href="{{ url_for('admin.dashboard') }}" class="nav-link {% if active=='dashboard' %}active{% endif %}">
+      <i class="bi bi-speedometer2"></i> Dashboard
+    </a>
+    <a href="{{ url_for('admin.reports') }}" class="nav-link {% if active=='reports' %}active{% endif %}">
+      <i class="bi bi-graph-up-arrow"></i> Reports &amp; Analytics
+    </a>
+
+    <span class="nav-label">User Management</span>
+    <a href="{{ url_for('admin.donors') }}" class="nav-link {% if active=='donors' %}active{% endif %}">
+      <i class="bi bi-gift"></i> Manage Donors
+    </a>
+    <a href="{{ url_for('admin.ngos') }}" class="nav-link {% if active=='ngos' %}active{% endif %}">
+      <i class="bi bi-building"></i> Manage NGOs
+    </a>
+    <a href="{{ url_for('admin.ngo_verification') }}" class="nav-link {% if active=='ngo_verification' %}active{% endif %}">
+      <i class="bi bi-shield-check"></i> NGO Verifications
+    </a>
+
+    <span class="nav-label">Operations</span>
+    <a href="{{ url_for('admin.donations') }}" class="nav-link {% if active=='donations' %}active{% endif %}">
+      <i class="bi bi-box-seam"></i> Food Donations
+    </a>
+    <a href="{{ url_for('admin.requests_list') }}" class="nav-link {% if active=='requests' %}active{% endif %}">
+      <i class="bi bi-clipboard-data"></i> Food Requests
+    </a>
+    <a href="{{ url_for('admin.feedback') }}" class="nav-link {% if active=='feedback' %}active{% endif %}">
+      <i class="bi bi-star"></i> Reviews &amp; Feedback
+    </a>
+    <a href="{{ url_for('admin.contact_messages') }}" class="nav-link {% if active=='contact_messages' %}active{% endif %}">
+      <i class="bi bi-chat-left-dots"></i> Contact Inquiries
+    </a>
+
+    <span class="nav-label">System</span>
+    <a href="{{ url_for('public.home') }}" class="nav-link">
+      <i class="bi bi-house"></i> Public Site
+    </a>
+  </div>
+  <div class="sidebar-footer">
+    <a href="{{ url_for('auth.logout') }}" class="nav-link text-danger">
+      <i class="bi bi-box-arrow-right"></i> Sign Out
+    </a>
+  </div>
+</div>
+<div class="sidebar-overlay"></div>
+{% endmacro %}

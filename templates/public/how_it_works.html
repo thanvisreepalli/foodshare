@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}How It Works – Step-by-Step Guide{% endblock %}
+
+{% block content %}
+<div class="py-5 bg-white border-bottom text-center">
+  <div class="container py-3">
+    <span class="text-success fw-bold text-uppercase small">Simple, Transparent, Impactful</span>
+    <h1 class="fw-bold mt-1">How FoodShare Works</h1>
+    <p class="text-muted lead fs-6 mx-auto" style="max-width: 600px;">
+      Discover how simple it is to list food donations as a restaurant or request meals as a verified charity.
+    </p>
+  </div>
+</div>
+
+<div class="container py-5">
+  <ul class="nav nav-pills justify-content-center mb-5 gap-2" id="rolePills" role="tablist">
+    <li class="nav-item">
+      <button class="nav-link active px-4 py-2 rounded-pill fw-bold" id="donor-tab" data-bs-toggle="pill" data-bs-target="#donor-content" type="button">
+        <i class="bi bi-gift-fill me-2"></i>For Food Donors
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link px-4 py-2 rounded-pill fw-bold" id="ngo-tab" data-bs-toggle="pill" data-bs-target="#ngo-content" type="button">
+        <i class="bi bi-building-fill me-2"></i>For NGOs &amp; Charities
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content" id="rolePillsContent">
+    <!-- ══ DONOR WORKFLOW ══ -->
+    <div class="tab-pane fade show active" id="donor-content" role="tabpanel">
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-3">
+          <div class="card h-100 p-4 border text-center shadow-sm">
+            <div class="rounded-circle bg-success text-white fw-bold fs-4 d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 56px; height: 56px;">1</div>
+            <h5 class="fw-bold">Register as Donor</h5>
+            <p class="text-muted small">Sign up as a restaurant, banquet, caterer, or individual in under 2 minutes.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="card h-100 p-4 border text-center shadow-sm">
+            <div class="rounded-circle bg-success text-white fw-bold fs-4 d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 56px; height: 56px;">2</div>
+            <h5 class="fw-bold">Post Surplus Food</h5>
+            <p class="text-muted small">Specify food name, category, quantity, storage instructions, and pickup deadline.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="card h-100 p-4 border text-center shadow-sm">
+            <div class="rounded-circle bg-success text-white fw-bold fs-4 d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 56px; height: 56px;">3</div>
+            <h5 class="fw-bold">Approve NGO Request</h5>
+            <p class="text-muted small">Review incoming requests from verified NGOs, check their vehicle details, and approve.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="card h-100 p-4 border text-center shadow-sm">
+            <div class="rounded-circle bg-success text-white fw-bold fs-4 d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 56px; height: 56px;">4</div>
+            <h5 class="fw-bold">Handover &amp; Track</h5>
+            <p class="text-muted small">Hand over food, click 'Confirm Handover', and receive community reviews and CSR badges.</p>
+          </div>
+        </div>
+      </div>
+      <div class="text-center mt-5">
+        <a href="{{ url_for('auth.register') }}?role=donor" class="btn btn-success btn-lg rounded-pill px-5 fw-bold shadow">
+          Start Donating Food
+        </a>
+      </div>
+    </div>
+
+    <!-- ══ NGO WORKFLOW ══ -->
+    <div class="tab-pane fade" id="ngo-content" role="tabpanel">
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-3">
+          <div class="card h-100 p-4 border text-center shadow-sm">
+            <div class="rounded-circle bg-warning text-white fw-bold fs-4 d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 56px; height: 56px;">1</div>
+            <h5 class="fw-bold">Register Organization</h5>
+            <p class="text-muted small">Enter registration number, operational areas, and upload registration certificate.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="card h-100 p-4 border text-center shadow-sm">
+            <div class="rounded-circle bg-warning text-white fw-bold fs-4 d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 56px; height: 56px;">2</div>
+            <h5 class="fw-bold">Get Admin Verified</h5>
+            <p class="text-muted small">Our admin team authenticates your documents to award the 'Verified NGO' badge.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="card h-100 p-4 border text-center shadow-sm">
+            <div class="rounded-circle bg-warning text-white fw-bold fs-4 d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 56px; height: 56px;">3</div>
+            <h5 class="fw-bold">Browse &amp; Request</h5>
+            <p class="text-muted small">Search fresh available food in your city, submit requested quantity and pickup ETA.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="card h-100 p-4 border text-center shadow-sm">
+            <div class="rounded-circle bg-warning text-white fw-bold fs-4 d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 56px; height: 56px;">4</div>
+            <h5 class="fw-bold">Distribute &amp; Feedback</h5>
+            <p class="text-muted small">Collect meals, feed people in need, confirm collection, and leave rating and feedback.</p>
+          </div>
+        </div>
+      </div>
+      <div class="text-center mt-5">
+        <a href="{{ url_for('auth.register') }}?role=ngo" class="btn btn-warning btn-lg rounded-pill px-5 fw-bold shadow text-dark">
+          Register Your NGO
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

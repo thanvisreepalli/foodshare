@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "admin/_sidebar.html" import admin_sidebar %}
+
+{% block title %}User Feedback &amp; Complaints — FoodShare Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex" style="min-height:100vh; background:#f4f6f9;">
+  {{ admin_sidebar('feedback') }}
+
+  <div class="flex-grow-1" style="margin-left:260px; padding:2rem;">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <div>
+        <h4 class="fw-bold mb-0 text-dark"><i class="bi bi-star-fill text-warning me-2"></i>Reviews, Ratings &amp; Feedback</h4>
+        <small class="text-muted">Monitor feedback shared by receiving charities following handover collections.</small>
+      </div>
+      <div class="p-3 bg-white rounded-4 shadow-sm border text-end">
+        <small class="text-muted d-block">Platform Rating Average</small>
+        <span class="fs-4 fw-bold text-warning">★ {{ avg_rating }}</span> / 5.0
+      </div>
+    </div>
+
+    {% if feedback_list and feedback_list.items %}
+      <div class="row g-3">
+        {% for fb in feedback_list.items %}
+          <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                  <div class="text-warning fs-5 mb-1">
+                    {% for i in range(fb.rating) %}★{% endfor %}{% for i in range(5 - fb.rating) %}☆{% endfor %}
+                  </div>
+                  <h6 class="fw-bold mb-0 text-dark">{{ fb.request.food_donation.food_name }}</h6>
+                </div>
+                <small class="text-muted">{{ fb.created_at.strftime('%d %b %Y') }}</small>
+              </div>
+
+              <p class="text-muted small fst-italic mb-3">"{{ fb.comment or 'No extra written remarks.' }}"</p>
+
+              <div class="d-flex gap-3 text-muted small pt-2 border-top">
+                <span><i class="bi bi-building me-1 text-primary"></i>NGO: <strong>{{ fb.request.ngo.name }}</strong></span>
+                <span><i class="bi bi-gift me-1 text-success"></i>Donor: <strong>{{ fb.request.food_donation.donor.name }}</strong></span>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      {% if feedback_list.pages > 1 %}
+        <nav class="mt-4 d-flex justify-content-center">
+          <ul class="pagination pagination-sm">
+            {% if feedback_list.has_prev %}
+              <li class="page-item"><a class="page-link" href="{{ url_for('admin.feedback', page=feedback_list.prev_num) }}">Previous</a></li>
+            {% endif %}
+            {% for p in feedback_list.iter_pages() %}
+              {% if p %}
+                <li class="page-item {% if p == feedback_list.page %}active{% endif %}"><a class="page-link" href="{{ url_for('admin.feedback', page=p) }}">{{ p }}</a></li>
+              {% endif %}
+            {% endfor %}
+            {% if feedback_list.has_next %}
+              <li class="page-item"><a class="page-link" href="{{ url_for('admin.feedback', page=feedback_list.next_num) }}">Next</a></li>
+            {% endif %}
+          </ul>
+        </nav>
+      {% endif %}
+
+    {% else %}
+      <div class="card p-5 text-center border-0 shadow-sm rounded-4 bg-white">
+        <i class="bi bi-star fs-1 text-muted mb-3 opacity-50"></i>
+        <h5 class="fw-bold">No feedback reviews recorded yet</h5>
+        <p class="text-muted small">Reviews submitted by charities upon collection will appear here.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

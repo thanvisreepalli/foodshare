@@ -1,0 +1,36 @@
+{% macro ngo_sidebar(active='') %}
+<div class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon" style="background: #0d6efd;"><i class="bi bi-building-fill"></i></div>
+    <span>FoodShare <small class="fw-normal d-block" style="font-size: 0.72rem; color: #a3c9f7 !important;">NGO Partner Portal</small></span>
+  </div>
+  <div class="sidebar-nav">
+    <span class="nav-label">Relief Operations</span>
+    <a href="{{ url_for('ngo.dashboard') }}" class="nav-link {% if active=='dashboard' %}active{% endif %}">
+      <i class="bi bi-speedometer2"></i> NGO Dashboard
+    </a>
+    <a href="{{ url_for('ngo.available_food') }}" class="nav-link {% if active=='available_food' %}active{% endif %}">
+      <i class="bi bi-search-heart"></i> Available Food
+    </a>
+    <a href="{{ url_for('ngo.my_requests') }}" class="nav-link {% if active=='my_requests' %}active{% endif %}">
+      <i class="bi bi-clipboard-check"></i> My Food Requests
+    </a>
+    <a href="{{ url_for('ngo.history') }}" class="nav-link {% if active=='history' %}active{% endif %}">
+      <i class="bi bi-clock-history"></i> Collection History
+    </a>
+    <span class="nav-label">Organization</span>
+    <a href="{{ url_for('ngo.profile') }}" class="nav-link {% if active=='profile' %}active{% endif %}">
+      <i class="bi bi-building"></i> Org Profile &amp; Verify
+    </a>
+    <a href="{{ url_for('public.home') }}" class="nav-link">
+      <i class="bi bi-house"></i> Public Website
+    </a>
+  </div>
+  <div class="sidebar-footer">
+    <a href="{{ url_for('auth.logout') }}" class="nav-link text-danger">
+      <i class="bi bi-box-arrow-right"></i> Sign Out
+    </a>
+  </div>
+</div>
+<div class="sidebar-overlay"></div>
+{% endmacro %}

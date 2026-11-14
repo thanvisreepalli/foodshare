@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Donation History — FoodShare{% endblock %}
+
+{% block content %}
+<div class="d-flex" style="min-height:100vh; background:#f4f6f9;">
+  {% include "donor/_sidebar.html" %}
+
+  <div class="flex-grow-1" style="margin-left:260px; padding:2rem;">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <div>
+        <h4 class="fw-bold mb-0 text-dark"><i class="bi bi-clock-history text-success me-2"></i>Donation &amp; Handover History</h4>
+        <small class="text-muted">Audit trail of all fulfilled and archived food donations.</small>
+      </div>
+    </div>
+
+    {% if requests and requests.items %}
+      <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-4">Food Item</th>
+                <th>Quantity</th>
+                <th>Beneficiary NGO</th>
+                <th>Handover Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for req in requests.items %}
+                <tr>
+                  <td class="ps-4">
+                    <strong class="text-dark">{{ req.food_donation.food_name }}</strong>
+                    <small class="d-block text-muted">{{ req.food_donation.category | capitalize }}</small>
+                  </td>
+                  <td>{{ req.quantity_requested }} {{ req.food_donation.quantity_unit }}</td>
+                  <td>
+                    <span class="fw-semibold text-dark">{{ req.ngo.name }}</span>
+                    <small class="d-block text-muted">{{ req.ngo.city }}</small>
+                  </td>
+                  <td>{{ req.updated_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+                  <td>
+                    {% if req.status == 'collected' %}
+                      <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 rounded-pill">
+                        <i class="bi bi-check2-circle me-1"></i>Fulfilled
+                      </span>
+                    {% elif req.status == 'rejected' %}
+                      <span class="badge bg-danger-subtle text-danger px-3 py-1 rounded-pill">Rejected</span>
+                    {% else %}
+                      <span class="badge bg-secondary-subtle text-secondary px-3 py-1 rounded-pill">{{ req.status | capitalize }}</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% else %}
+      <div class="card p-5 text-center border-0 shadow-sm rounded-4 bg-white">
+        <i class="bi bi-clock-history fs-1 text-muted mb-3 opacity-50"></i>
+        <h5 class="fw-bold">No completed history records yet</h5>
+        <p class="text-muted small">Once food handovers are approved and collected, their permanent distribution records will display here.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

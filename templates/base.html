@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}FoodShare{% endblock %} | Connecting Food Donors &amp; NGOs</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+  <style>
+    :root {
+      --fs-green: #198754;
+      --fs-green-dark: #146c43;
+      --fs-orange: #fd7e14;
+      --fs-orange-dark: #e96b0a;
+      --fs-shadow: 0 4px 20px rgba(0,0,0,.08);
+    }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f8faf8; }
+    .navbar-brand .brand-icon { color: var(--fs-orange); }
+    .navbar-brand .brand-text { color: var(--fs-green); font-weight: 700; letter-spacing: -.5px; }
+    .nav-link { font-weight: 500; color: #444 !important; border-radius: 8px; transition: background .2s; }
+    .nav-link:hover, .nav-link.active { background: rgba(25,135,84,.1); color: var(--fs-green) !important; }
+    .btn-donate-nav { background: var(--fs-orange); color: #fff !important; border-radius: 20px; padding: 6px 18px; font-weight: 600; }
+    .btn-donate-nav:hover { background: var(--fs-orange-dark); }
+    .flash-container { position: sticky; top: 56px; z-index: 1040; }
+    footer { background: #1a2e22; color: #cde8d8; }
+    footer a { color: #a3d4b8; text-decoration: none; }
+    footer a:hover { color: #fff; text-decoration: underline; }
+    .footer-brand { font-size: 1.4rem; font-weight: 700; color: #fff; }
+    .social-icon {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 36px; height: 36px; border-radius: 50%;
+      background: rgba(255,255,255,.12); color: #fff; font-size: 1rem; transition: background .2s;
+    }
+    .social-icon:hover { background: var(--fs-green); color: #fff; }
+    .card { border: none; border-radius: 16px; box-shadow: var(--fs-shadow); }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<!-- ══ NAVBAR ══ -->
+<nav class="navbar navbar-expand-lg bg-white shadow-sm sticky-top">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('public.home') }}">
+      <i class="bi bi-basket2-fill brand-icon fs-4"></i>
+      <span class="brand-text fs-5">FoodShare</span>
+    </a>
+    <button class="navbar-toggler border-0" type="button"
+            data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1">
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'public.home' %}active{% endif %}" href="{{ url_for('public.home') }}">
+            <i class="bi bi-house-door me-1"></i>Home
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'public.about' %}active{% endif %}" href="{{ url_for('public.about') }}">
+            <i class="bi bi-info-circle me-1"></i>About
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'public.how_it_works' %}active{% endif %}" href="{{ url_for('public.how_it_works') }}">
+            <i class="bi bi-lightbulb me-1"></i>How It Works
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'public.available_donations' %}active{% endif %}" href="{{ url_for('public.available_donations') }}">
+            <i class="bi bi-search-heart me-1"></i>Find Food
+          </a>
+        </li>
+      </ul>
+      <ul class="navbar-nav align-items-lg-center gap-2">
+        {% if current_user.is_authenticated %}
+          <li class="nav-item">
+            <a class="nav-link btn-donate-nav"
+               href="{% if current_user.role == 'donor' %}{{ url_for('donor.add_donation') }}{% else %}{{ url_for('ngo.available_food') }}{% endif %}">
+              <i class="bi bi-plus-circle me-1"></i>Donate Food
+            </a>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#"
+               role="button" data-bs-toggle="dropdown">
+              <span class="rounded-circle bg-success text-white d-inline-flex align-items-center justify-content-center"
+                    style="width:32px;height:32px;font-size:.85rem;font-weight:700">
+                {{ current_user.name[0].upper() }}
+              </span>
+              {{ current_user.name.split()[0] }}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3">
+              <li>
+                <a class="dropdown-item" href="{% if current_user.role == 'donor' %}{{ url_for('donor.dashboard') }}{% elif current_user.role == 'ngo' %}{{ url_for('ngo.dashboard') }}{% else %}{{ url_for('admin.dashboard') }}{% endif %}">
+                  <i class="bi bi-speedometer2 me-2 text-success"></i>Dashboard
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item" href="{% if current_user.role == 'donor' %}{{ url_for('donor.profile') }}{% elif current_user.role == 'ngo' %}{{ url_for('ngo.profile') }}{% else %}#{% endif %}">
+                  <i class="bi bi-person-circle me-2 text-success"></i>Profile
+                </a>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}">
+                  <i class="bi bi-box-arrow-right me-2"></i>Logout
+                </a>
+              </li>
+            </ul>
+          </li>
+        {% else %}
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('auth.login') }}">
+              <i class="bi bi-box-arrow-in-right me-1"></i>Login
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link btn-donate-nav" href="{{ url_for('auth.register') }}">
+              <i class="bi bi-person-plus me-1"></i>Register
+            </a>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ══ FLASH MESSAGES ══ -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      <div class="container mt-2">
+        {% for category, message in messages %}
+          {% set ac = {'success':'alert-success','error':'alert-danger','danger':'alert-danger','warning':'alert-warning'}.get(category,'alert-info') %}
+          <div class="alert {{ ac }} alert-dismissible fade show rounded-3 shadow-sm" role="alert">
+            {% if category == 'success' %}<i class="bi bi-check-circle-fill me-2"></i>
+            {% elif category in ['error','danger'] %}<i class="bi bi-exclamation-triangle-fill me-2"></i>
+            {% elif category == 'warning' %}<i class="bi bi-exclamation-circle-fill me-2"></i>
+            {% else %}<i class="bi bi-info-circle-fill me-2"></i>{% endif %}
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+{% endwith %}
+
+<!-- ══ MAIN CONTENT ══ -->
+<main>{% block content %}{% endblock %}</main>
+
+<!-- ══ FOOTER ══ -->
+<footer class="pt-5 pb-3 mt-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4 col-md-6">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <i class="bi bi-basket2-fill text-warning fs-3"></i>
+          <span class="footer-brand">FoodShare</span>
+        </div>
+        <p class="small opacity-75">Connecting food donors with NGOs to reduce waste and fight hunger — one meal at a time.</p>
+        <div class="d-flex gap-2 mt-3">
+          <a href="#" class="social-icon"><i class="bi bi-facebook"></i></a>
+          <a href="#" class="social-icon"><i class="bi bi-twitter-x"></i></a>
+          <a href="#" class="social-icon"><i class="bi bi-instagram"></i></a>
+          <a href="#" class="social-icon"><i class="bi bi-linkedin"></i></a>
+        </div>
+      </div>
+      <div class="col-lg-2 col-md-6 col-6">
+        <h6 class="text-white fw-semibold mb-3">Platform</h6>
+        <ul class="list-unstyled small">
+          <li class="mb-2"><a href="{{ url_for('public.about') }}"><i class="bi bi-chevron-right me-1"></i>About Us</a></li>
+          <li class="mb-2"><a href="{{ url_for('public.how_it_works') }}"><i class="bi bi-chevron-right me-1"></i>How It Works</a></li>
+          <li class="mb-2"><a href="{{ url_for('public.available_donations') }}"><i class="bi bi-chevron-right me-1"></i>Find Food</a></li>
+          <li class="mb-2"><a href="{{ url_for('auth.register') }}"><i class="bi bi-chevron-right me-1"></i>Donate Food</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-2 col-md-6 col-6">
+        <h6 class="text-white fw-semibold mb-3">Support</h6>
+        <ul class="list-unstyled small">
+          <li class="mb-2"><a href="{{ url_for('public.contact') }}"><i class="bi bi-chevron-right me-1"></i>Contact Us</a></li>
+          <li class="mb-2"><a href="{{ url_for('public.privacy') }}"><i class="bi bi-chevron-right me-1"></i>Privacy Policy</a></li>
+          <li class="mb-2"><a href="#"><i class="bi bi-chevron-right me-1"></i>FAQ</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-4 col-md-6">
+        <h6 class="text-white fw-semibold mb-3">Get In Touch</h6>
+        <ul class="list-unstyled small">
+          <li class="mb-2"><i class="bi bi-envelope me-2 text-warning"></i>hello@foodshare.in</li>
+          <li class="mb-2"><i class="bi bi-telephone me-2 text-warning"></i>+91 98765 43210</li>
+          <li class="mb-2"><i class="bi bi-geo-alt me-2 text-warning"></i>Bengaluru, India</li>
+        </ul>
+      </div>
+    </div>
+    <hr class="border-secondary mt-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center small opacity-75">
+      <span>&copy; {{ now.year if now else '2025' }} FoodShare. All rights reserved.</span>
+      <span>Built with <i class="bi bi-heart-fill text-danger"></i> to fight hunger</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<!-- FoodShare Custom JS -->
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

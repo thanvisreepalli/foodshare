@@ -1,0 +1,39 @@
+{% macro donor_sidebar(active='') %}
+<div class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon"><i class="bi bi-gift-fill"></i></div>
+    <span>FoodShare <small class="fw-normal text-success-emphasis d-block" style="font-size: 0.72rem; color: #a3d4b8 !important;">Donor Portal</small></span>
+  </div>
+  <div class="sidebar-nav">
+    <span class="nav-label">Management</span>
+    <a href="{{ url_for('donor.dashboard') }}" class="nav-link {% if active=='dashboard' %}active{% endif %}">
+      <i class="bi bi-speedometer2"></i> Dashboard
+    </a>
+    <a href="{{ url_for('donor.add_donation') }}" class="nav-link {% if active=='add_donation' %}active{% endif %}">
+      <i class="bi bi-plus-circle"></i> Add Food Donation
+    </a>
+    <a href="{{ url_for('donor.my_donations') }}" class="nav-link {% if active=='my_donations' %}active{% endif %}">
+      <i class="bi bi-box-seam"></i> My Food Listings
+    </a>
+    <a href="{{ url_for('donor.requests_list') }}" class="nav-link {% if active=='requests' %}active{% endif %}">
+      <i class="bi bi-bell"></i> Incoming NGO Requests
+    </a>
+    <a href="{{ url_for('donor.history') }}" class="nav-link {% if active=='history' %}active{% endif %}">
+      <i class="bi bi-clock-history"></i> Donation History
+    </a>
+    <span class="nav-label">Account</span>
+    <a href="{{ url_for('donor.profile') }}" class="nav-link {% if active=='profile' %}active{% endif %}">
+      <i class="bi bi-person-circle"></i> Profile &amp; Settings
+    </a>
+    <a href="{{ url_for('public.home') }}" class="nav-link">
+      <i class="bi bi-house"></i> Public Website
+    </a>
+  </div>
+  <div class="sidebar-footer">
+    <a href="{{ url_for('auth.logout') }}" class="nav-link text-danger">
+      <i class="bi bi-box-arrow-right"></i> Sign Out
+    </a>
+  </div>
+</div>
+<div class="sidebar-overlay"></div>
+{% endmacro %}

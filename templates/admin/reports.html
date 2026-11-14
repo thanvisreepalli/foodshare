@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% from "admin/_sidebar.html" import admin_sidebar %}
+
+{% block title %}Reports &amp; Analytics — FoodShare Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex" style="min-height:100vh; background:#f4f6f9;">
+  {{ admin_sidebar('reports') }}
+
+  <div class="flex-grow-1" style="margin-left:260px; padding:2rem;">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <div>
+        <h4 class="fw-bold mb-0 text-dark"><i class="bi bi-graph-up-arrow text-primary me-2"></i>Platform Reports &amp; Analytics</h4>
+        <small class="text-muted">High-level distribution metrics, donor league tables, and category breakdowns.</small>
+      </div>
+      <button class="btn btn-outline-dark rounded-pill px-4" onclick="window.print()">
+        <i class="bi bi-printer me-1"></i>Print Report
+      </button>
+    </div>
+
+    <!-- Category Breakdown & Monthly Metrics -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+          <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-pie-chart text-success me-2"></i>Donations by Food Category</h5>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Category</th>
+                  <th class="text-end">Listings Count</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for cat, cnt in by_category %}
+                  <tr>
+                    <td>
+                      <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 rounded-pill">
+                        {{ cat | capitalize }}
+                      </span>
+                    </td>
+                    <td class="text-end fw-bold fs-6">{{ cnt }}</td>
+                  </tr>
+                {% else %}
+                  <tr><td colspan="2" class="text-center text-muted">No category data available</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+          <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-calendar3 text-primary me-2"></i>Recent Monthly Trajectory</h5>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Period (Month)</th>
+                  <th class="text-end">Total Listings</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for m, cnt in monthly %}
+                  <tr>
+                    <td><strong>{{ m or 'Current' }}</strong></td>
+                    <td class="text-end fw-bold fs-6 text-primary">{{ cnt }}</td>
+                  </tr>
+                {% else %}
+                  <tr><td colspan="2" class="text-center text-muted">No monthly logs recorded</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Donors & Top NGOs -->
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+          <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-trophy-fill text-warning me-2"></i>Top Food Donors</h5>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>#</th>
+                  <th>Donor Organization</th>
+                  <th class="text-end">Donations</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for user, count in top_donors %}
+                  <tr>
+                    <td><span class="badge rounded-circle bg-light text-dark">{{ loop.index }}</span></td>
+                    <td>
+                      <strong>{{ user.name }}</strong>
+                      <small class="d-block text-muted">{{ user.city }}</small>
+                    </td>
+                    <td class="text-end fw-bold text-success">{{ count }} listings</td>
+                  </tr>
+                {% else %}
+                  <tr><td colspan="3" class="text-center text-muted">No donor metrics yet</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+          <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-star-fill text-warning me-2"></i>Most Active NGOs (By Fulfilled Drives)</h5>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>#</th>
+                  <th>NGO Organization</th>
+                  <th class="text-end">Meals Collected</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for user, count in top_ngos %}
+                  <tr>
+                    <td><span class="badge rounded-circle bg-light text-dark">{{ loop.index }}</span></td>
+                    <td>
+                      <strong>{{ user.name }}</strong>
+                      <small class="d-block text-muted">{{ user.city }}</small>
+                    </td>
+                    <td class="text-end fw-bold text-primary">{{ count }} fulfilled</td>
+                  </tr>
+                {% else %}
+                  <tr><td colspan="3" class="text-center text-muted">No NGO collection metrics yet</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

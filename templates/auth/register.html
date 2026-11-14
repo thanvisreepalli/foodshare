@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}Create an Account – FoodShare{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-10 col-lg-7">
+      <div class="card p-4 p-md-5 border-0 shadow-lg rounded-4 bg-white">
+        <div class="text-center mb-4">
+          <div class="rounded-circle bg-success bg-opacity-10 text-success d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+            <i class="bi bi-person-plus-fill fs-2"></i>
+          </div>
+          <h3 class="fw-bold mb-1">Join FoodShare</h3>
+          <p class="text-muted small">Choose your role and help us rescue food and spread happiness</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.register') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <!-- ══ ROLE SELECTOR ══ -->
+          <label class="form-label fw-bold small text-muted text-uppercase mb-2">Select Your Role</label>
+          <div class="row g-3 mb-4">
+            <div class="col-6">
+              <input type="radio" class="btn-check" name="role" id="roleDonor" value="donor" checked onchange="toggleRoleFields()">
+              <label class="btn btn-outline-success w-100 p-3 rounded-4 text-start h-100 d-flex flex-column" for="roleDonor">
+                <i class="bi bi-gift-fill fs-3 mb-1"></i>
+                <span class="fw-bold d-block">Food Donor</span>
+                <small class="opacity-75" style="font-size: 0.75rem;">Restaurant, Hotel, Caterer, Individual</small>
+              </label>
+            </div>
+            <div class="col-6">
+              <input type="radio" class="btn-check" name="role" id="roleNGO" value="ngo" onchange="toggleRoleFields()">
+              <label class="btn btn-outline-primary w-100 p-3 rounded-4 text-start h-100 d-flex flex-column" for="roleNGO">
+                <i class="bi bi-building-fill fs-3 mb-1"></i>
+                <span class="fw-bold d-block">NGO / Receiver</span>
+                <small class="opacity-75" style="font-size: 0.75rem;">Charity, Shelter, Relief Organization</small>
+              </label>
+            </div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Full Name / Contact Person <span class="text-danger">*</span></label>
+              <input type="text" name="name" class="form-control" placeholder="Contact person name" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Email Address <span class="text-danger">*</span></label>
+              <input type="email" name="email" class="form-control" placeholder="contact@example.com" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Phone Number <span class="text-danger">*</span></label>
+              <input type="tel" name="phone" class="form-control" placeholder="+91 98765 43210" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">City <span class="text-danger">*</span></label>
+              <input type="text" name="city" class="form-control" placeholder="Bengaluru" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">State</label>
+              <input type="text" name="state" class="form-control" placeholder="Karnataka">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Street Address</label>
+              <input type="text" name="address" class="form-control" placeholder="Road, locality, area">
+            </div>
+
+            <!-- ══ DONOR-SPECIFIC FIELDS ══ -->
+            <div id="donorFields" class="col-12">
+              <div class="p-3 bg-light rounded-3 border">
+                <h6 class="fw-bold text-success mb-3"><i class="bi bi-shop me-2"></i>Donor Details</h6>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Donor Type</label>
+                    <select name="donor_type" class="form-select">
+                      <option value="restaurant">Restaurant / Bistro</option>
+                      <option value="hotel">Hotel / Banquet</option>
+                      <option value="event">Event Organizer / Caterer</option>
+                      <option value="individual">Individual Donor</option>
+                      <option value="other">Supermarket / Other</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Establishment / Org Name</label>
+                    <input type="text" name="org_name" class="form-control" placeholder="Green Leaf Bistro (optional for individuals)">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ══ NGO-SPECIFIC FIELDS ══ -->
+            <div id="ngoFields" class="col-12" style="display: none;">
+              <div class="p-3 bg-light rounded-3 border">
+                <h6 class="fw-bold text-primary mb-3"><i class="bi bi-award me-2"></i>NGO Organization Details</h6>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Organization Name <span class="text-danger">*</span></label>
+                    <input type="text" id="ngoOrgName" name="org_name" class="form-control" placeholder="Hope Foundation Trust">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Registration Number / DARPAN ID</label>
+                    <input type="text" name="reg_number" class="form-control" placeholder="REG-2023-88912">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Organization Type / Focus</label>
+                    <input type="text" name="org_type" class="form-control" placeholder="Child Welfare, Night Shelter, Hunger Relief">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Website (optional)</label>
+                    <input type="url" name="website" class="form-control" placeholder="https://example.org">
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label small fw-semibold">Brief Mission / Distribution Capacity</label>
+                    <textarea name="description" class="form-control" rows="2" placeholder="e.g. Feeding 300 shelter residents daily across East Bangalore"></textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Password <span class="text-danger">*</span></label>
+              <input type="password" name="password" class="form-control" placeholder="At least 8 characters" minlength="8" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Confirm Password <span class="text-danger">*</span></label>
+              <input type="password" name="confirm_password" class="form-control" placeholder="Repeat password" minlength="8" required>
+            </div>
+          </div>
+
+          <div class="form-check mt-3 mb-4">
+            <input class="form-check-input" type="checkbox" id="terms" required>
+            <label class="form-check-label small text-muted" for="terms">
+              I agree to the <a href="{{ url_for('public.privacy') }}" class="text-success text-decoration-none" target="_blank">Food Safety Guidelines</a> and Terms of Service.
+            </label>
+          </div>
+
+          <div class="d-grid mb-3">
+            <button type="submit" class="btn btn-success btn-lg rounded-pill fw-bold shadow">
+              Complete Registration
+            </button>
+          </div>
+
+          <div class="text-center">
+            <span class="small text-muted">Already registered?</span>
+            <a href="{{ url_for('auth.login') }}" class="small fw-bold text-success text-decoration-none ms-1">Sign In</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function toggleRoleFields() {
+  const isNgo = document.getElementById('roleNGO').checked;
+  const donorFields = document.getElementById('donorFields');
+  const ngoFields = document.getElementById('ngoFields');
+  
+  if (isNgo) {
+    donorFields.style.display = 'none';
+    ngoFields.style.display = 'block';
+  } else {
+    donorFields.style.display = 'block';
+    ngoFields.style.display = 'none';
+  }
+}
+
+// Auto check role from URL param ?role=ngo
+document.addEventListener('DOMContentLoaded', function() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('role') === 'ngo') {
+    document.getElementById('roleNGO').checked = true;
+    toggleRoleFields();
+  }
+});
+</script>
+{% endblock %}

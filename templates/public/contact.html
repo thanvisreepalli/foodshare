@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Contact Us – FoodShare{% endblock %}
+
+{% block content %}
+<div class="py-5 bg-white border-bottom text-center">
+  <div class="container py-3">
+    <span class="text-success fw-bold text-uppercase small">Get in Touch</span>
+    <h1 class="fw-bold mt-1">We’d Love to Hear From You</h1>
+    <p class="text-muted lead fs-6 mx-auto" style="max-width: 580px;">
+      Have a question regarding food safety protocols, corporate donations, or NGO onboarding? Drop us a note.
+    </p>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row g-5">
+    <div class="col-lg-7">
+      <div class="card p-4 p-md-5 border-0 shadow-sm bg-white rounded-4">
+        <h4 class="fw-bold mb-4 text-dark"><i class="bi bi-chat-dots-fill text-success me-2"></i>Send Us a Message</h4>
+        <form method="POST" action="{{ url_for('public.contact') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Your Name <span class="text-danger">*</span></label>
+              <input type="text" name="name" class="form-control rounded-3" placeholder="Full Name" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Email Address <span class="text-danger">*</span></label>
+              <input type="email" name="email" class="form-control rounded-3" placeholder="you@example.com" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Subject <span class="text-danger">*</span></label>
+              <input type="text" name="subject" class="form-control rounded-3" placeholder="How can we assist you?" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Message <span class="text-danger">*</span></label>
+              <textarea name="message" class="form-control rounded-3" rows="5" placeholder="Share your message or partnership query here..." required></textarea>
+            </div>
+            <div class="col-12 mt-4">
+              <button type="submit" class="btn btn-success btn-lg rounded-pill px-5 fw-bold shadow">
+                <i class="bi bi-send-fill me-2"></i>Send Message
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="d-flex flex-column gap-4">
+        <div class="card p-4 border-0 shadow-sm rounded-4 bg-white">
+          <div class="d-flex align-items-center gap-3 mb-2">
+            <div class="rounded-circle bg-success bg-opacity-10 text-success d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+              <i class="bi bi-geo-alt-fill fs-5"></i>
+            </div>
+            <div>
+              <h6 class="fw-bold mb-0">Headquarters</h6>
+              <small class="text-muted">FoodShare Innovation Center</small>
+            </div>
+          </div>
+          <p class="text-muted small mb-0 ms-5 ps-2">#42 Eco-Tower, Indiranagar, Bengaluru, Karnataka 560038, India</p>
+        </div>
+
+        <div class="card p-4 border-0 shadow-sm rounded-4 bg-white">
+          <div class="d-flex align-items-center gap-3 mb-2">
+            <div class="rounded-circle bg-warning bg-opacity-15 text-warning d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+              <i class="bi bi-telephone-fill fs-5"></i>
+            </div>
+            <div>
+              <h6 class="fw-bold mb-0">Helpline &amp; Support</h6>
+              <small class="text-muted">Available 24/7 for Food Emergencies</small>
+            </div>
+          </div>
+          <p class="text-muted small mb-0 ms-5 ps-2">+91 98765 43210 / 1800-FOODSHARE</p>
+        </div>
+
+        <div class="card p-4 border-0 shadow-sm rounded-4 bg-white">
+          <div class="d-flex align-items-center gap-3 mb-2">
+            <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+              <i class="bi bi-envelope-fill fs-5"></i>
+            </div>
+            <div>
+              <h6 class="fw-bold mb-0">Email Correspondence</h6>
+              <small class="text-muted">General &amp; Technical Support</small>
+            </div>
+          </div>
+          <p class="text-muted small mb-0 ms-5 ps-2">support@foodshare.org / partnerships@foodshare.org</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
