@@ -1,22 +1,19 @@
-import os
-from flask import Flask, render_template
-from config import config
-from extensions import db, login_manager, csrf
 
 
 def create_app(config_name=None):
+
     if config_name is None:
         config_name = os.environ.get('FLASK_ENV', 'default')
 
-    app = Flask(__name__, instance_relative_config=True)
+    app = Flask(_name_, instance_relative_config=True)
 
     # Ensure instance folder exists
     os.makedirs(app.instance_path, exist_ok=True)
 
-    # Load config
+    # Load configuration
     app.config.from_object(config[config_name])
 
-    # Initialise extensions
+    # Initialize extensions
     db.init_app(app)
     login_manager.init_app(app)
     csrf.init_app(app)
@@ -30,8 +27,18 @@ def create_app(config_name=None):
     # Shell context
     @app.shell_context_processor
     def make_shell_context():
-        from models import (User, DonorProfile, NGOProfile, FoodDonation,
-                            FoodRequest, Feedback, Notification, ContactMessage)
+
+        from models import (
+            User,
+            DonorProfile,
+            NGOProfile,
+            FoodDonation,
+            FoodRequest,
+            Feedback,
+            Notification,
+            ContactMessage
+        )
+
         return {
             'db': db,
             'User': User,
@@ -47,11 +54,12 @@ def create_app(config_name=None):
     return app
 
 
-# ---------------------------------------------------------------------------
+# -----------------------------------------
 # Blueprint registration
-# ---------------------------------------------------------------------------
+# -----------------------------------------
+
 def _register_blueprints(app):
-    """Register all blueprints for public, auth, donor, ngo, and admin."""
+
     from blueprints.public import public_bp
     from blueprints.auth import auth_bp
     from blueprints.donor import donor_bp
@@ -65,10 +73,12 @@ def _register_blueprints(app):
     app.register_blueprint(admin_bp)
 
 
-# ---------------------------------------------------------------------------
+# -----------------------------------------
 # Error handlers
-# ---------------------------------------------------------------------------
+# -----------------------------------------
+
 def _register_error_handlers(app):
+
     @app.errorhandler(403)
     def forbidden(e):
         return render_template('errors/403.html'), 403
@@ -81,3 +91,10 @@ def _register_error_handlers(app):
     def internal_error(e):
         db.session.rollback()
         return render_template('errors/500.html'), 500
+
+
+# -----------------------------------------
+# Create Flask application for Render
+# -----------------------------------------
+
+app = create_app()
