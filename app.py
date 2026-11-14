@@ -1,4 +1,12 @@
+import os
+from flask import Flask, render_template
+from config import config
+from extensions import db, login_manager, csrf
 
+
+# -----------------------------------------
+# Create Flask Application
+# -----------------------------------------
 
 def create_app(config_name=None):
 
