@@ -1,0 +1,30 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environments
+.env
+.venv/
+env/
+venv/
+ENV/
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+instance/
+
+# Vercel
+.vercel/
+
+# Uploaded media (keep sample placeholders if any)
+static/uploads/*/*
+!static/uploads/*/.gitkeep
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo

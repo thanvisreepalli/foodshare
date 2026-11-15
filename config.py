@@ -42,10 +42,29 @@ class Config:
 
     _mysql_uri = f"mysql+pymysql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}?charset=utf8mb4"
 
-    # Auto-detect MySQL or fallback to SQLite
-    if os.environ.get('USE_SQLITE_FORCE', '').lower() in ('1', 'true', 'yes') or not _test_and_prepare_mysql(DB_USER, DB_PASSWORD, DB_HOST, DB_PORT, DB_NAME):
-        SQLALCHEMY_DATABASE_URI = 'sqlite:///foodshare.db'
-        DATABASE_ENGINE = 'SQLite (Development Fallback)'
+    # Database Connection Logic
+    raw_db_url = os.environ.get('DATABASE_URL') or os.environ.get('MYSQL_URL')
+    is_serverless = bool(
+        os.environ.get('VERCEL')
+        or os.environ.get('VERCEL_ENV')
+        or os.environ.get('AWS_LAMBDA_FUNCTION_NAME')
+        or os.environ.get('LAMBDA_TASK_ROOT')
+    )
+
+    if raw_db_url:
+        if raw_db_url.startswith('mysql://'):
+            raw_db_url = raw_db_url.replace('mysql://', 'mysql+pymysql://', 1)
+        elif raw_db_url.startswith('postgres://'):
+            raw_db_url = raw_db_url.replace('postgres://', 'postgresql://', 1)
+        SQLALCHEMY_DATABASE_URI = raw_db_url
+        DATABASE_ENGINE = 'Remote Database'
+    elif os.environ.get('USE_SQLITE_FORCE', '').lower() in ('1', 'true', 'yes') or is_serverless or not _test_and_prepare_mysql(DB_USER, DB_PASSWORD, DB_HOST, DB_PORT, DB_NAME):
+        if is_serverless:
+            SQLALCHEMY_DATABASE_URI = 'sqlite:////tmp/foodshare.db'
+            DATABASE_ENGINE = 'SQLite Serverless (/tmp)'
+        else:
+            SQLALCHEMY_DATABASE_URI = 'sqlite:///foodshare.db'
+            DATABASE_ENGINE = 'SQLite (Local Fallback)'
     else:
         SQLALCHEMY_DATABASE_URI = _mysql_uri
         DATABASE_ENGINE = f'MySQL ({DB_HOST}:{DB_PORT}/{DB_NAME})'
@@ -56,8 +75,11 @@ class Config:
         'pool_recycle': 300,
     }
 
-    # Upload settings
-    UPLOAD_FOLDER = os.path.join(os.path.dirname(__file__), 'static', 'uploads')
+    # Upload settings (use /tmp on serverless environments)
+    if is_serverless:
+        UPLOAD_FOLDER = os.path.join('/tmp', 'uploads')
+    else:
+        UPLOAD_FOLDER = os.path.join(os.path.dirname(__file__), 'static', 'uploads')
     MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16 MB
 
     # Mail (optional – populate in .env to enable)

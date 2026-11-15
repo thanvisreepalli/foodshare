@@ -15,8 +15,11 @@ def create_app(config_name=None):
 
     app = Flask(__name__, instance_relative_config=True)
 
-    # Ensure instance folder exists
-    os.makedirs(app.instance_path, exist_ok=True)
+    # Ensure instance folder exists safely (handles serverless read-only filesystems)
+    try:
+        os.makedirs(app.instance_path, exist_ok=True)
+    except OSError:
+        pass
 
     # Load configuration
     app.config.from_object(config[config_name])
@@ -31,6 +34,17 @@ def create_app(config_name=None):
 
     # Register error handlers
     _register_error_handlers(app)
+
+    # Ensure tables exist and pre-populate demo data (critical for Vercel/serverless cold starts)
+    with app.app_context():
+        try:
+            db.create_all()
+            from models import User
+            if not User.query.first():
+                from seed_data import seed_database
+                seed_database()
+        except Exception as e:
+            app.logger.warning(f"Database setup note: {e}")
 
     # Shell context
     @app.shell_context_processor
@@ -109,22 +123,6 @@ app = create_app()
 
 if __name__ == '__main__':
     with app.app_context():
-        db.create_all()
-        from seed_data import seed_database
-        seed_database()
-        print(f"[FoodShare] Running on http://127.0.0.1:5000 (Database: {app.config['SQLALCHEMY_DATABASE_URI']})")
-    app.run(
-        host=os.environ.get('FLASK_HOST', '0.0.0.0'),
-        port=int(os.environ.get('PORT', os.environ.get('FLASK_PORT', 5000))),
-        debug=app.config.get('DEBUG', True),
-    )
-
-
-if __name__ == '__main__':
-    with app.app_context():
-        db.create_all()
-        from seed_data import seed_database
-        seed_database()
         print(f"[FoodShare] Running on http://127.0.0.1:5000 (Database: {app.config['SQLALCHEMY_DATABASE_URI']})")
     app.run(
         host=os.environ.get('FLASK_HOST', '0.0.0.0'),

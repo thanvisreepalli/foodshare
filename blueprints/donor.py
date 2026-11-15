@@ -65,8 +65,13 @@ def save_upload(file, subfolder):
     filename = secure_filename(file.filename)
     unique_name = f"{uuid.uuid4().hex}_{filename}"
     upload_dir = os.path.join(current_app.root_path, 'static', 'uploads', subfolder)
-    os.makedirs(upload_dir, exist_ok=True)
-    file.save(os.path.join(upload_dir, unique_name))
+    try:
+        os.makedirs(upload_dir, exist_ok=True)
+        file.save(os.path.join(upload_dir, unique_name))
+    except OSError:
+        tmp_dir = os.path.join('/tmp', 'uploads', subfolder)
+        os.makedirs(tmp_dir, exist_ok=True)
+        file.save(os.path.join(tmp_dir, unique_name))
     return unique_name
 
 
