@@ -19,10 +19,10 @@ with app.app_context():
 
 
 # Run application locally
-if _name_ == '_main_':
+if __name__ == '__main__':
 
     app.run(
         host=os.environ.get('FLASK_HOST', '0.0.0.0'),
-        port=int(os.environ.get('FLASK_PORT', 5000)),
+        port=int(os.environ.get('PORT', os.environ.get('FLASK_PORT', 5000))),
         debug=app.config.get('DEBUG', False)
     )

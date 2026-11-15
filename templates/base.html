@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% block title %}FoodShare{% endblock %} | Connecting Food Donors &amp; NGOs</title>
 
+  <!-- Favicon -->
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+
   <!-- Bootstrap 5 CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <!-- Bootstrap Icons -->
@@ -200,7 +204,7 @@
     </div>
     <hr class="border-secondary mt-4">
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-center small opacity-75">
-      <span>&copy; {{ now.year if now else '2025' }} FoodShare. All rights reserved.</span>
+      <span>&copy; 2026 FoodShare. All rights reserved.</span>
       <span>Built with <i class="bi bi-heart-fill text-danger"></i> to fight hunger</span>
     </div>
   </div>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#146c43" />
+      <stop offset="100%" stop-color="#20c997" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#grad)" />
+  <!-- Heart and Bowl / Basket Icon -->
+  <path d="M32 16 C35 12, 42 12, 45 16 C49 21, 45 27, 32 35 C19 27, 15 21, 19 16 C22 12, 29 12, 32 16 Z" fill="#fd7e14" />
+  <path d="M14 36 L50 36 C50 46, 42 52, 32 52 C22 52, 14 46, 14 36 Z" fill="#ffffff" opacity="0.95" />
+  <rect x="20" y="32" width="24" height="4" rx="2" fill="#ffffff" />
+</svg>

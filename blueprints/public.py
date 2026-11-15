@@ -1,10 +1,50 @@
 from flask import (
-    Blueprint, render_template, redirect, url_for, flash, request,
+    Blueprint, render_template, redirect, url_for, flash, request, send_from_directory, current_app,
 )
+import os
 from extensions import db
 from models import FoodDonation, FoodRequest, User, ContactMessage, NGOProfile
 
 public_bp = Blueprint('public', __name__)
+
+
+# ── Favicon ───────────────────────────────────────────────────────────────────
+
+@public_bp.route('/favicon.ico')
+def favicon():
+    static_dir = os.path.join(current_app.root_path, 'static')
+    return send_from_directory(static_dir, 'favicon.ico', mimetype='image/vnd.microsoft.icon')
+
+
+# ── Direct Navigation Aliases ─────────────────────────────────────────────────
+
+@public_bp.route('/login')
+def login_alias():
+    return redirect(url_for('auth.login'))
+
+@public_bp.route('/register')
+def register_alias():
+    return redirect(url_for('auth.register'))
+
+@public_bp.route('/logout')
+def logout_alias():
+    return redirect(url_for('auth.logout'))
+
+@public_bp.route('/forgot-password')
+def forgot_password_alias():
+    return redirect(url_for('auth.forgot_password'))
+
+@public_bp.route('/donor')
+def donor_alias():
+    return redirect(url_for('donor.dashboard'))
+
+@public_bp.route('/ngo')
+def ngo_alias():
+    return redirect(url_for('ngo.dashboard'))
+
+@public_bp.route('/admin')
+def admin_alias():
+    return redirect(url_for('admin.dashboard'))
 
 
 # ── Home ───────────────────────────────────────────────────────────────────────
@@ -51,6 +91,7 @@ def how_it_works():
 # ── Available Donations (public) ───────────────────────────────────────────────
 
 @public_bp.route('/available-donations')
+@public_bp.route('/donations')
 def available_donations():
     page = request.args.get('page', 1, type=int)
     q = request.args.get('q', '').strip()
