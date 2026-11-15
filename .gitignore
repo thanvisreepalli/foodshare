@@ -3,7 +3,7 @@ __pycache__/
 *.py[cod]
 *$py.class
 
-# Environments
+# Virtual environments
 .env
 .venv/
 env/
@@ -19,7 +19,7 @@ instance/
 # Vercel
 .vercel/
 
-# Uploaded media (keep sample placeholders if any)
+# Uploaded media
 static/uploads/*/*
 !static/uploads/*/.gitkeep
 
@@ -28,3 +28,7 @@ static/uploads/*/*
 .vscode/
 *.swp
 *.swo
+
+# OS files
+Thumbs.db
+.DS_Store
