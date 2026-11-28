@@ -38,7 +38,7 @@ class Config:
     DB_PASSWORD = os.environ.get('DB_PASSWORD') or os.environ.get('MYSQL_PASSWORD') or ''
     DB_HOST = os.environ.get('DB_HOST') or os.environ.get('MYSQL_HOST') or 'localhost'
     DB_PORT = os.environ.get('DB_PORT') or os.environ.get('MYSQL_PORT') or '3306'
-    DB_NAME = os.environ.get('DB_NAME') or os.environ.get('MYSQL_DB') or 'foodshare'
+    DB_NAME = os.environ.get('DB_NAME') or os.environ.get('MYSQL_DB') or 'foodshare_migrated'
 
     _mysql_uri = f"mysql+pymysql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}?charset=utf8mb4"
 
